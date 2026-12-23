@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>闲算 IdleGPU · 闲时显卡赚钱（官网 Demo）</title>
+<style>
+:root{
+  --accent:#2fd8b8;--accent-deep:#0b7a68;--accent-ink:#052e27;
+  --bg:#edf3f6;--text:#10202b;--muted:rgba(16,32,43,.64);
+  --glass:rgba(255,255,255,.6);--glass-strong:rgba(255,255,255,.88);
+  --border:rgba(255,255,255,.9);--line:rgba(16,32,43,.11);
+  --shadow:0 10px 34px rgba(16,32,43,.09);
+  --warn:#9a5a08;--warn-bg:rgba(245,178,66,.18);
+  --ok:#0b7a68;--ok-bg:rgba(47,216,184,.2);--danger:#b42318;--radius:1.25rem;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a1420;--text:#f0f6f8;--muted:rgba(240,246,248,.66);
+  --glass:rgba(255,255,255,.09);--glass-strong:rgba(255,255,255,.16);
+  --border:rgba(255,255,255,.2);--line:rgba(255,255,255,.13);
+  --shadow:0 10px 34px rgba(0,0,0,.3);--warn:#f6c453;--ok:#2fd8b8;--danger:#fda29b}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);background:var(--bg);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-size:16px;line-height:1.6;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(720px 460px at 10% -6%,rgba(47,216,184,.36),transparent 62%),
+  radial-gradient(680px 520px at 98% 6%,rgba(80,150,255,.26),transparent 64%),
+  radial-gradient(620px 520px at 52% 108%,rgba(47,216,184,.16),transparent 62%)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  background:var(--glass);border-bottom:1px solid var(--border)}
+.head-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:1.14rem}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-weight:900;flex:none}
+.brand small{display:block;font-weight:600;font-size:.74rem;color:var(--muted)}
+.tag{font-size:.76rem;font-weight:750;color:var(--warn);background:var(--warn-bg);
+  padding:4px 11px;border-radius:999px;border:1px solid var(--line)}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-weight:650;padding:9px 13px;border-radius:999px}
+nav a:hover{color:var(--text);background:var(--glass-strong)}
+.auth-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.auth-actions .btn{padding:9px 18px;min-height:42px}
+.user-chip{display:none;align-items:center;gap:9px;border:1px solid var(--line);background:var(--glass-strong);
+  border-radius:999px;padding:7px 8px 7px 15px;font-weight:750;min-height:42px}
+.user-chip.on{display:inline-flex}
+.user-chip .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.user-chip small{color:var(--muted);font-weight:650}
+.user-chip .chip-out{border:0;background:var(--glass);border-radius:999px;padding:6px 12px;font-weight:700;min-height:34px;color:var(--muted)}
+.hero{padding:42px 0 6px;text-align:center}
+.hero h1{font-size:clamp(2rem,5.6vw,3.3rem);line-height:1.16;margin:0 auto 14px;max-width:18em;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--accent-deep)}
+@media (prefers-color-scheme:dark){.hero h1 em{color:var(--accent)}}
+.hero p{margin:0 auto;color:var(--muted);max-width:42em;font-size:1.05rem}
+.hero-points{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.hero-points span{background:var(--glass);border:1px solid var(--border);border-radius:999px;
+  padding:8px 16px;font-weight:700;font-size:.92rem;backdrop-filter:blur(16px)}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.notice-bar{margin:20px auto 0;max-width:880px;padding:15px 20px;border-radius:1rem;text-align:left;
+  background:var(--warn-bg);border:1px solid var(--line);font-size:.96rem}
+.notice-bar b{color:var(--warn)}
+.card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 8px;text-align:left}
+.stat{padding:18px}
+.stat span{display:block;color:var(--muted);font-size:.88rem}
+.stat b{display:block;font-size:1.58rem;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat b i{font-style:normal;font-size:.92rem;color:var(--accent-deep)}
+@media (prefers-color-scheme:dark){.stat b i{color:var(--accent)}}
+.dual-sub{display:block;color:var(--muted);font-size:.92rem;font-weight:650;margin-top:2px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 4px;text-align:left}
+.step{padding:16px}
+.step b{display:flex;align-items:center;gap:9px}
+.step b i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.step p{margin:7px 0 0;color:var(--muted);font-size:.9rem}
+section.block{padding-top:38px;scroll-margin-top:96px}
+.block-head{margin-bottom:16px}
+.block-head h2{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.01em}
+.block-head p{margin:0;color:var(--muted);max-width:48em}
+.btn{border-radius:999px;border:1px solid var(--border);background:var(--glass-strong);
+  padding:12px 24px;font-weight:750;transition:transform .18s ease,opacity .18s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.note{color:var(--muted);font-size:.9rem;margin:14px 0 0}
+.pill{display:inline-block;font-size:.78rem;font-weight:750;padding:3px 11px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+/* 账号 */
+.account-card{padding:26px}
+.account-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.flow span{background:var(--glass-strong);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem}
+.flow i{font-style:normal;color:var(--muted)}
+.client-box{border:1px solid var(--line);border-radius:1rem;padding:18px;background:var(--glass-strong)}
+.client-box h3{margin:0 0 6px;font-size:1.05rem}
+.client-box p{margin:0 0 14px;color:var(--muted);font-size:.93rem}
+.acct-rows{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin-top:6px}
+.acct-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.acct-row span{color:var(--muted);flex:none}
+.acct-row b{text-align:right;word-break:break-all}
+.acct-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.acct-avatar{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-weight:900;font-size:1.15rem;flex:none}
+.acct-head h3{margin:0}
+.acct-head p{margin:0;color:var(--muted);font-size:.92rem}
+.acct-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+/* 测算 */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden}
+.calc-left{padding:26px;border-right:1px solid var(--line)}
+.calc-right{padding:26px;background:var(--glass-strong)}
+.calc h3{margin:0 0 18px;font-size:1.12rem}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+.field label{font-weight:700;font-size:.94rem}
+.field small{color:var(--muted)}
+select,input[type="number"],input[type="text"],input[type="tel"],input[type="email"],input[type="password"]{
+  min-height:50px;border-radius:.85rem;border:1px solid var(--line);
+  background:var(--glass-strong);padding:10px 14px;width:100%;font-size:1.02rem}
+.range-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.range-head output{font-weight:850;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type="range"]{width:100%;accent-color:var(--accent-deep);min-height:40px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preset-btn{text-align:left;border:1px solid var(--line);background:var(--glass-strong);
+  border-radius:1rem;padding:14px 16px;line-height:1.45}
+.preset-btn b{display:block;font-size:1.06rem}
+.preset-btn span{display:block;color:var(--muted);font-size:.88rem;margin-top:2px}
+.preset-btn .preset-tag{display:inline-block;background:var(--ok-bg);color:var(--ok);
+  font-size:.74rem;font-weight:800;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+.preset-btn[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px;background:var(--ok-bg)}
+.more-hours{margin-top:12px;border:1px solid var(--line);border-radius:1rem;padding:0 16px;background:var(--glass-strong)}
+.more-hours summary{cursor:pointer;font-weight:750;padding:13px 0;min-height:44px;color:var(--muted)}
+.more-hours .preset-btn{width:100%;margin-bottom:14px}
+.first-pay{margin-top:14px;padding:14px 16px;border-radius:1rem;background:var(--ok-bg);font-size:.94rem}
+.first-pay b{color:var(--ok)}
+.rule-rows{margin-top:8px}
+.rule-rows>div{display:grid;grid-template-columns:150px 1fr;gap:6px 18px;padding:13px 0;border-top:1px dashed var(--line)}
+.rule-rows b{font-size:.98rem}
+.rule-rows p{margin:0;color:var(--muted)}
+@media (max-width:560px){.preset-grid{grid-template-columns:1fr}.rule-rows>div{grid-template-columns:1fr}}
+.money-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+  padding:11px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.money-row span{color:var(--muted)}
+.money-row b{font-size:1.12rem;white-space:nowrap;text-align:right}
+.money-row.big{border-bottom:0;padding-top:16px}
+.money-row.big span{color:var(--text);font-weight:750}
+.money-row.big b{font-size:2rem;color:var(--accent-deep);line-height:1.1}
+@media (prefers-color-scheme:dark){.money-row.big b{color:var(--accent)}}
+.elec{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.elec-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;border:1px solid var(--line);border-radius:1rem;padding:13px 16px;font-weight:750;text-align:left}
+.elec-toggle small{display:block;color:var(--muted);font-weight:600}
+.elec-body{display:none;margin-top:16px}
+.elec-body.on{display:block}
+.verdict{margin-top:14px;padding:14px 16px;border-radius:1rem;font-weight:750;background:var(--ok-bg);color:var(--ok)}
+.verdict.thin{background:var(--warn-bg);color:var(--warn)}
+.verdict.bad{background:rgba(180,35,24,.12);color:var(--danger)}
+/* 型号卡 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+.gpu{padding:18px;display:flex;flex-direction:column;gap:6px}
+.gpu h3{margin:0;font-size:1.1rem;line-height:1.35}
+.gpu .per{color:var(--muted);font-size:.88rem;margin-bottom:8px}
+.gpu .earn{font-size:1.65rem;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.15}
+.gpu .earn small{font-size:.86rem;color:var(--muted);font-weight:600}
+.gpu .usdt-earn{font-size:1.18rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.gpu .usdt-earn small{font-size:.86rem;color:var(--muted);font-weight:600}
+.gpu .day-earn{color:var(--ok);font-weight:750;font-variant-numeric:tabular-nums}
+.gpu .idle-earn{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums}
+.pick-btn{margin-top:auto;background:transparent;border:1px solid var(--line);border-radius:999px;
+  padding:10px 16px;font-weight:750;width:100%}
+.pick-btn:hover{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.more-wrap{text-align:center;margin-top:20px}
+/* 收款 */
+.payout{padding:26px}
+.payout h3{margin:0 0 4px;font-size:1.12rem}
+.payout>p{margin:0 0 16px;color:var(--muted)}
+.pay-order{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px;font-weight:700;font-size:.92rem}
+.pay-order span{background:var(--glass-strong);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.pay-order i{font-style:normal;color:var(--muted)}
+.pay-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pay-tab{border:1px solid var(--line);background:var(--glass-strong);border-radius:999px;padding:10px 18px;font-weight:750}
+.pay-tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.pay-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.pay-error{color:var(--danger);font-weight:700;margin:12px 0 0;display:none}
+.pay-error.on{display:block}
+.pay-saved{display:none;margin-top:18px;padding:18px;border-radius:1rem;background:var(--ok-bg);border:1px solid var(--line)}
+.pay-saved.on{display:block}
+.pay-saved b{color:var(--ok)}
+.pay-saved .dest{font-size:1.08rem;font-weight:800;word-break:break-all;margin:4px 0}
+.pay-saved img{width:88px;height:88px;object-fit:contain;border-radius:.75rem;
+  border:1px solid var(--line);background:#fff;display:none;margin:8px 0}
+.pay-saved img.on{display:block}
+.qr-upload{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.qr-preview{width:128px;height:128px;flex:none;border-radius:1rem;border:1px solid var(--line);
+  background:var(--glass-strong);display:grid;place-items:center;overflow:hidden;
+  color:var(--muted);font-size:.86rem;font-weight:700;text-align:center;padding:10px}
+.qr-preview img{width:100%;height:100%;object-fit:contain;display:block}
+.qr-upload-main{flex:1;min-width:min(260px,100%)}
+.qr-upload-main p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+.qr-file{display:inline-flex;align-items:center;min-height:48px;border-radius:999px;
+  border:1px solid var(--line);background:var(--glass-strong);padding:11px 20px;font-weight:750;cursor:pointer}
+.qr-file:hover{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.qr-file input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.qr-file:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.qr-name{display:block;margin-top:10px;color:var(--muted);font-size:.9rem;word-break:break-all}
+/* 下载与知情确认 */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.split .card{padding:22px}
+.split h3{margin:0 0 10px;font-size:1.08rem}
+.split ul{margin:0;padding-left:1.25em;color:var(--muted)}
+.split li{margin:4px 0}
+.split b{color:var(--text)}
+.consent{padding:26px}
+.consent h3{margin:0 0 4px;font-size:1.12rem}
+.consent>p{margin:0 0 16px;color:var(--muted)}
+.consent-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toggle-row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+  background:var(--glass-strong);border:1px solid var(--line);border-radius:1rem;padding:15px 16px}
+.toggle-row .box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);
+  display:grid;place-items:center;font-weight:900;color:var(--accent-ink);margin-top:2px}
+.toggle-row[aria-pressed="true"]{border-color:var(--accent)}
+.toggle-row[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.toggle-row b{display:block}
+.toggle-row small{display:block;color:var(--muted);font-size:.88rem;margin-top:2px}
+.download-btn{width:100%;margin-top:18px;padding:16px;font-size:1.12rem}
+/* 邀请代理 */
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tier{padding:20px;display:flex;flex-direction:column;gap:4px}
+.tier .rate{font-size:2.1rem;font-weight:900;line-height:1.1;color:var(--accent-deep);font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.tier .rate{color:var(--accent)}}
+.tier h3{margin:0;font-size:1.05rem}
+.tier p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.tier.hot{outline:2px solid var(--accent);outline-offset:-2px}
+.agent-card{margin-top:16px;padding:26px}
+.agent-card h3{margin:0 0 6px;font-size:1.12rem}
+.agent-card>p{margin:0;color:var(--muted);max-width:52em}
+.invite-box{margin-top:18px;border:1px dashed var(--line);border-radius:1rem;padding:18px;
+  background:var(--glass-strong);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.invite-box .code{font-size:1.3rem;font-weight:900;letter-spacing:.06em;font-variant-numeric:tabular-nums;word-break:break-all}
+.invite-box small{display:block;color:var(--muted);font-weight:600}
+.invite-box .btn{margin-left:auto}
+/* 条款与 FAQ */
+.terms{padding:26px}
+.terms h3{margin:22px 0 6px;font-size:1.05rem}
+.terms h3:first-child{margin-top:0}
+.terms p,.terms li{color:var(--muted)}
+.terms p{margin:0;max-width:58em}
+.terms ul{margin:0;padding-left:1.25em}
+.terms b{color:var(--text)}
+.alert{margin-top:18px;padding:16px 20px;border-radius:var(--radius);background:var(--warn-bg);
+  border:1px solid var(--line)}
+.alert b{color:var(--warn)}
+.faq{margin-top:18px;padding:6px 24px}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;font-weight:750;padding:13px 0;min-height:44px}
+.faq p{margin:0 0 15px;color:var(--muted);max-width:54em}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);z-index:80;background:var(--accent);color:var(--accent-ink);font-weight:750;
+  padding:13px 22px;border-radius:999px;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+  transition:transform .22s ease,opacity .22s ease;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{margin-top:56px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:20px}
+/* 登录注册弹窗 */
+.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;
+  background:rgba(8,18,26,.52);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal[hidden]{display:none}
+.auth-card{width:min(460px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:26px;
+  background:var(--glass-strong);border:1px solid var(--border);border-radius:1.4rem;box-shadow:var(--shadow)}
+.auth-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.auth-top h2{margin:0;font-size:1.4rem}
+.auth-top p{margin:4px 0 0;color:var(--muted);font-size:.93rem}
+.auth-close{border:1px solid var(--line);background:transparent;border-radius:50%;width:42px;height:42px;flex:none;font-size:1.1rem}
+.auth-tabs{display:flex;gap:4px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;margin:18px 0}
+.auth-tab{flex:1;border:0;background:transparent;border-radius:999px;padding:10px;font-weight:750;color:var(--muted)}
+.auth-tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.auth-card .field{margin-bottom:15px}
+.auth-error{color:var(--danger);font-weight:700;margin:0 0 12px;display:none}
+.auth-error.on{display:block}
+.auth-submit{width:100%;padding:15px;font-size:1.05rem}
+.auth-alt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+.auth-alt button{border:0;background:transparent;color:var(--accent-deep);font-weight:750;padding:8px 2px;min-height:40px}
+@media (prefers-color-scheme:dark){.auth-alt button{color:var(--accent)}}
+.auth-demo-note{margin:16px 0 0;padding:12px 14px;border-radius:.85rem;background:var(--warn-bg);font-size:.88rem}
+.agree-row{margin-bottom:16px}
+@media (max-width:860px){
+  .stats{grid-template-columns:1fr 1fr}
+  .calc{grid-template-columns:1fr}
+  .calc-left{border-right:0;border-bottom:1px solid var(--line)}
+  .consent-list,.split{grid-template-columns:1fr}
+  .steps,.tiers{grid-template-columns:1fr 1fr}
+  .pay-grid,.account-grid{grid-template-columns:1fr}
+  nav{margin-left:0;width:100%}
+  nav a{flex:1;text-align:center;padding:9px 2px;font-size:.9rem;white-space:nowrap}
+  .auth-actions{width:100%}
+  .auth-actions .btn{flex:1}
+  .user-chip{width:100%;justify-content:space-between}
+  section.block{scroll-margin-top:220px}
+  .invite-box .btn{margin-left:0;width:100%}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px 64px}.head-in{padding:10px 14px}.hero{padding-top:28px}
+  .calc-left,.calc-right,.consent,.terms,.payout,.account-card,.agent-card,.auth-card{padding:20px 18px}
+  .steps,.tiers{grid-template-columns:1fr}
+  .acct-rows{grid-template-columns:1fr}
+  .modal{padding:10px}
+  .money-row.big b{font-size:1.7rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* 精简海报式首屏 */
+.hero{padding:48px 0 6px}
+.hero .kicker{display:inline-block;background:var(--ok-bg);color:var(--ok);font-weight:800;
+  padding:6px 16px;border-radius:999px;font-size:.92rem;margin-bottom:18px}
+.hero h1{font-size:clamp(2.4rem,7vw,4.2rem);max-width:14em}
+.hero .lead{font-size:clamp(1.08rem,2.6vw,1.3rem);color:var(--text);max-width:30em;font-weight:600}
+.hero .lead b{color:var(--accent-deep)}
+@media (prefers-color-scheme:dark){.hero .lead b{color:var(--accent)}}
+.one-line{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin:28px auto 0;max-width:880px}
+.one-line .ol{flex:1 1 200px;padding:20px 16px;text-align:center}
+.one-line .ol .big{font-size:1.35rem;font-weight:900;line-height:1.3}
+.one-line .ol p{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+.one-line .arrow{align-self:center;font-size:1.5rem;color:var(--muted);font-weight:900}
+.example{margin:18px auto 0;max-width:880px;padding:22px;text-align:center}
+.example .ex-label{color:var(--muted);font-weight:700}
+.example .ex-money{font-size:clamp(1.7rem,5vw,2.5rem);font-weight:900;line-height:1.25;margin:6px 0 2px}
+.example .ex-money .dual-sub{display:inline;font-size:1.05rem;margin-left:10px}
+.example .ex-sub{color:var(--muted);font-size:.95rem}
+.example .ex-sub .dual-sub{display:inline}
+.reassure{display:flex;gap:8px 18px;justify-content:center;flex-wrap:wrap;margin-top:18px;color:var(--muted);font-weight:700}
+.reassure span::before{content:"✓ ";color:var(--ok);font-weight:900}
+.poster-wrap{max-width:880px;margin:34px auto 0}
+.poster{border-radius:1.6rem;padding:clamp(28px,6vw,54px);text-align:center;color:#eafff8;
+  background:linear-gradient(150deg,#06382f 0%,#0b7a68 58%,#12a58a 100%);box-shadow:var(--shadow)}
+.poster .p-kicker{font-weight:800;letter-spacing:.14em;font-size:.9rem;opacity:.85}
+.poster h2{font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.2;margin:14px 0 10px;color:#fff}
+.poster h2 em{font-style:normal;color:#7ff0d4}
+.poster p{margin:0 auto;max-width:26em;font-size:clamp(1rem,2.6vw,1.2rem);font-weight:600}
+.poster .p-steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:24px 0 6px}
+.poster .p-steps span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:9px 18px;font-weight:800}
+.poster .p-foot{margin-top:18px;font-size:.92rem;opacity:.85}
+.poster-actions{text-align:center;margin-top:14px}
+@media (max-width:560px){.one-line .arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">闲</span>
+      <span>闲算 IdleGPU<small>显卡闲着就能赚钱</small></span>
+    </div>
+    <span class="tag">演示 Demo</span>
+    <nav aria-label="官网导航">
+      <a href="#how">怎么赚钱</a>
+      <a href="#start">能赚多少</a>
+      <a href="#payout">怎么收钱</a>
+      <a href="#download">下载软件</a>
+      <a href="#agent">邀请朋友</a>
+      <a href="#terms">说明</a>
+    </nav>
+    <div class="auth-actions">
+      <button class="btn" id="headerLoginBtn">登录</button>
+      <button class="btn primary" id="headerRegisterBtn">注册账号</button>
+      <span class="user-chip" id="userChip"><span class="dot" aria-hidden="true"></span><span id="chipName">已登录</span><small id="chipId"></small><button class="chip-out" id="chipLogoutBtn">退出</button></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 官网首页：一句话说清 -->
+  <section class="hero" id="how">
+    <span class="kicker">闲时显卡出租</span>
+    <h1>电脑闲着，<em>显卡就能赚钱</em></h1>
+    <p class="lead">你什么都不用做。装个小软件，<b>睡觉时它自动用你的显卡干活</b>，赚到的钱<b>每周一打给你</b>。就这么简单。</p>
+
+    <div class="one-line" aria-label="怎么赚钱，三步">
+      <div class="card ol"><div class="big">① 你出显卡</div><p>家里电脑闲着的那张就行，不用买新的</p></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="card ol"><div class="big">② 软件自动干活</div><p>点一下开始，睡觉时自己跑，不用你盯着</p></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="card ol"><div class="big">③ 每周一收钱</div><p>打到你的支付宝 / 微信 / 银行卡 / USDT 钱包</p></div>
+    </div>
+
+    <div class="card example" aria-label="举个例子">
+      <div class="ex-label">举个例子：<span id="exModel">RTX 4060 Ti</span>，每晚跑 <span id="heroHours">8 小时</span></div>
+      <div class="ex-money">一周大约 <span id="heroWeek">—</span></div>
+      <div class="ex-sub">平均每天 <span id="heroDay">—</span> · 这是估算，实际有多有少，不保底 · 下周一到账</div>
+    </div>
+
+    <div class="hero-cta">
+      <button class="btn primary" id="heroRegisterBtn" style="font-size:1.12rem;padding:16px 34px">免费注册，开始赚钱</button>
+      <a class="btn" href="#start" style="text-decoration:none;display:inline-flex;align-items:center">先算算我的显卡能赚多少</a>
+      <button class="btn" id="heroLoginBtn">已有账号，登录</button>
+    </div>
+    <div class="reassure"><span>不用交钱</span><span>不用懂技术</span><span>随时能停</span></div>
+    <p class="notice-bar"><b>一句话提醒：</b>这个网页只能注册、算钱、填收款。真正干活的是一个<b>桌面小软件</b>，在下面下载，装到你那台电脑上，登录同一个账号，点「开始」就行。</p>
+
+    <div class="poster-wrap">
+      <div class="poster" id="posterCard">
+        <div class="p-kicker">闲 算 IdleGPU</div>
+        <h2>你睡觉，<em>显卡赚钱</em></h2>
+        <p>电脑闲着也是闲着。装个小软件，睡觉时显卡自动干活，钱每周一打给你。</p>
+        <div class="p-steps"><span>① 装软件</span><span>② 点开始</span><span>③ 周一收钱</span></div>
+        <div class="p-foot">不用交钱 · 不用懂技术 · 随时能停 · 收益浮动不保底</div>
+      </div>
+      <div class="poster-actions">
+        <button class="btn" id="posterDownloadBtn">下载这张海报图（发给朋友看）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 注册登录 / 账号 -->
+  <section class="block" id="account">
+    <div class="block-head">
+      <h2>第一步：注册个账号</h2>
+      <p>钱打给谁、跑了多久，都记在这个账号上。一分钟注册好。</p>
+    </div>
+    <article class="card account-card">
+      <div id="accountGuest">
+        <div class="account-grid">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:1.12rem">还没有账号？一分钟注册</h3>
+            <p style="margin:0;color:var(--muted)">填昵称、邮箱和密码，选你所在的地区即可。注册后拿到专属账号 ID，收款方式和之后绑定的电脑都归到这个 ID 下，周结时按 ID 对账打款。</p>
+            <div class="flow" aria-label="账号流程">
+              <span>① 官网注册账号</span><i>→</i><span>② 绑定收款方式</span><i>→</i><span>③ 下载桌面客户端</span><i>→</i><span>④ 客户端登录同一账号</span><i>→</i><span>⑤ 自动识别显卡并绑定设备</span><i>→</i><span>⑥ 一键连接开始</span>
+            </div>
+            <div class="acct-actions">
+              <button class="btn primary" id="guestRegisterBtn">注册账号</button>
+              <button class="btn" id="guestLoginBtn">登录已有账号</button>
+            </div>
+            <p class="note">演示说明：本页注册 / 登录只是模拟账号流程，不创建真实账号、不上传也不保存你填的邮箱和密码，刷新页面即清除。请勿填写真实密码。</p>
+          </div>
+          <div class="client-box">
+            <h3>为什么真实运行要用桌面客户端？</h3>
+            <p>浏览器网页拿不到显卡的真实状态，也没法在你关掉页面后按时段稳定运行、控制温度功耗和自动停止。桌面客户端才能识别显卡型号、绑定设备、按你设的时段启停，并把运行时长上报到你的账号。</p>
+            <a class="btn" href="#download" style="text-decoration:none;display:inline-flex;align-items:center">去下载桌面客户端</a>
+          </div>
+        </div>
+      </div>
+      <div id="accountUser" hidden>
+        <div class="acct-head">
+          <span class="acct-avatar" id="acctAvatar" aria-hidden="true">闲</span>
+          <div><h3 id="acctName">—</h3><p id="acctMeta">—</p></div>
+          <span class="pill" style="margin-left:auto">已登录（演示）</span>
+        </div>
+        <div class="acct-rows">
+          <div class="acct-row"><span>账号 ID</span><b id="acctId">—</b></div>
+          <div class="acct-row"><span>所在地区</span><b id="acctRegion">—</b></div>
+          <div class="acct-row"><span>绑定显卡（测算选择）</span><b id="acctModel">—</b></div>
+          <div class="acct-row"><span>绑定设备</span><b id="acctDevice">未绑定 · 客户端登录后自动绑定</b></div>
+          <div class="acct-row"><span>收款方式</span><b id="acctPayout">未设置</b></div>
+          <div class="acct-row"><span>代理档位</span><b>基础档 2% · 当月达标、次月生效</b></div>
+        </div>
+        <div class="flow" aria-label="下一步">
+          <span>账号已创建</span><i>→</i><span id="flowPayout">绑定收款方式</span><i>→</i><span>下载桌面客户端</span><i>→</i><span>客户端登录本账号</span><i>→</i><span>一键连接（客户端内）</span>
+        </div>
+        <div class="acct-actions">
+          <a class="btn primary" href="#download" style="text-decoration:none;display:inline-flex;align-items:center">下载桌面客户端</a>
+          <button class="btn" id="acctPayoutBtn">设置 / 修改收款方式</button>
+          <button class="btn danger" id="acctLogoutBtn">退出登录</button>
+        </div>
+        <p class="note">官网不能调用显卡、也不能开始运行。真实运行时长以桌面客户端上报到本账号的记录为准，每周一按账号累计结算。</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- 收益测算 -->
+  <section class="block" id="start">
+    <div class="block-head">
+      <h2>你的显卡能赚多少？算一下</h2>
+      <p>选你的显卡型号，再选每天跑几小时，右边马上出结果。默认<b>每晚 8 小时</b>（睡觉时跑），想多赚选 <b>12 小时</b>。</p>
+    </div>
+    <article class="card calc">
+      <div class="calc-left">
+        <h3>你的情况</h3>
+        <div class="field">
+          <label for="myModel">我的显卡型号</label>
+          <select id="myModel"></select>
+          <small>只收名单内的 30 款型号，名单外的暂时不能出租。</small>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label id="presetLabel">开放档位（默认推荐这两档）</label>
+          <div class="preset-grid" role="group" aria-labelledby="presetLabel">
+            <button type="button" class="preset-btn" data-hours="8" aria-pressed="true">
+              <span class="preset-tag">默认</span><b>夜间档 · 8 小时/天</b>
+              <span>23:00–07:00 睡觉时跑，不占白天用电脑。</span>
+            </button>
+            <button type="button" class="preset-btn" data-hours="12" aria-pressed="false">
+              <span class="preset-tag">多赚一档</span><b>闲时档 · 12 小时/天</b>
+              <span>白天 + 夜间闲置累计 12 小时，客户端可分段设置。</span>
+            </button>
+          </div>
+          <small>到点自动开始、到点自动停，不影响你正常用电脑。先按夜间档算，想多赚再切闲时档。</small>
+          <details class="more-hours">
+            <summary>更多时段：全天 24 小时 / 自定义时长</summary>
+            <button type="button" class="preset-btn" data-hours="24" aria-pressed="false">
+              <b>全天开放 · 24 小时/天</b>
+              <span>只适合电脑整天闲置的情况；发热、耗电和硬件损耗最高，不作默认推荐。</span>
+            </button>
+            <div class="field" style="margin-bottom:14px">
+              <div class="range-head"><label for="myHours">自定义每天开放几小时</label><output id="myHoursOut">8 小时</output></div>
+              <input type="range" id="myHours" min="1" max="24" step="1" value="8">
+              <small>拉动滑杆即按自定义时长测算；点上面任一档位可切回。</small>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="calc-right" aria-live="polite">
+        <h3>预计毛收益</h3>
+        <div class="money-row"><span>开放档位</span><b id="cTier">夜间档 · 8 小时/天</b></div>
+        <div class="money-row"><span>每日毛收益</span><b id="cDay">—</b></div>
+        <div class="money-row"><span>每周开放时长</span><b id="cHoursWeek">—</b></div>
+        <div class="money-row"><span>结算日</span><b>每周一</b></div>
+        <div class="money-row big"><span>预计周结到账（毛收益）</span><b id="cWeek">—</b></div>
+        <p class="note">毛收益估算，<b>不是承诺</b>：实际随任务量和行情浮动，<b>不保底</b>。每周一按实际收益结算，CNY 与 USDT 两种金额都写明，二选一到账。</p>
+        <div class="first-pay" id="cFirstPay" aria-live="polite">—</div>
+        <div class="elec">
+          <button class="elec-toggle" id="elecToggle" aria-expanded="false">
+            <span>算一下电费划不划算（可选）<small>默认只看毛收益；填你当地的电价，看电费和净收益平不平衡</small></span>
+            <span aria-hidden="true" id="elecChevron">＋</span>
+          </button>
+          <div class="elec-body" id="elecBody">
+            <div class="field" style="margin-bottom:12px">
+              <label for="elecPrice">当地电价（CNY / 度）</label>
+              <input type="number" id="elecPrice" min="0" step="0.01" value="0.60" inputmode="decimal">
+              <small>电费测算以 CNY 结算金额和 CNY 电价直接比。电价不是 CNY 的，请先换算成 CNY 再填。</small>
+            </div>
+            <div class="money-row"><span>预计用电</span><b id="eKwh">—</b></div>
+            <div class="money-row"><span>每日毛收益（CNY 结算）</span><b id="eGross">—</b></div>
+            <div class="money-row"><span>每日电费（CNY）</span><b id="eCost">—</b></div>
+            <div class="money-row"><span>每日净收益（CNY）</span><b id="eNetDay">—</b></div>
+            <div class="money-row"><span>每周净收益（CNY）</span><b id="eNetWeek">—</b></div>
+            <div class="money-row"><span>打平电价（高于它就不划算）</span><b id="eBreakeven">—</b></div>
+            <div class="verdict" id="eVerdict" aria-live="polite">—</div>
+            <p class="note">用电量按该型号演示功耗估算，实际以电表为准；电费自理，不在周结金额中扣除。</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 各型号收益 -->
+  <section class="block" id="models">
+    <div class="block-head">
+      <h2>看看各型号大概赚多少</h2>
+      <p>都按<b>每晚跑 8 小时</b>估算，方便比较。点「用这张算一算」可以细算。收益有多有少，不保底。型号名单按公开算力榜整理（StackingHash、WhatToMine，2026-12-22），共 30 款。</p>
+    </div>
+    <div class="grid" id="gpuGrid"></div>
+    <div class="more-wrap"><button class="btn" id="moreBtn">展开全部 30 款</button></div>
+  </section>
+
+  <!-- 收款方式绑定 -->
+  <section class="block" id="payout">
+    <div class="block-head">
+      <h2>第二步：告诉我们钱打到哪</h2>
+      <p>选一种填好，每周一钱就打到这里。新用户第一次结算<b>满 20 CNY 或满 3 USDT 就打</b>（只一次，先让你确认能到账），之后满 50 CNY / 满 10 USDT 打，不够就攒到下周，不会丢。</p>
+    </div>
+    <article class="card payout">
+      <div class="pay-order" aria-label="收款方式优先顺序">
+        <span>① 支付宝收款码</span><i>→</i><span>② 微信收款码</span><i>→</i><span>③ 银行卡</span><i>→</i><span>④ USDT 钱包</span>
+      </div>
+      <div class="pay-tabs" role="tablist" aria-label="收款方式">
+        <button class="pay-tab" role="tab" data-method="alipay" aria-selected="true">支付宝</button>
+        <button class="pay-tab" role="tab" data-method="wechat" aria-selected="false">微信</button>
+        <button class="pay-tab" role="tab" data-method="bank" aria-selected="false">银行卡 / 其他</button>
+        <button class="pay-tab" role="tab" data-method="usdt" aria-selected="false">USDT 钱包</button>
+      </div>
+
+      <div data-panel="alipay">
+        <div class="qr-upload">
+          <div class="qr-preview" id="alipayQrPreview">支付宝<br>收款码预览</div>
+          <div class="qr-upload-main">
+            <p><b>上传你的支付宝收款码</b>，不用填账号。每周一以 CNY 结算扫码打入：新用户首结满 20 CNY 起打（只一次），之后满 50 CNY 起打，不满顺延累计。请上传清晰、完整的收款码图片；收款码失效或传错会导致打款失败、顺延下一周。可用地区以正式版开通范围为准。</p>
+            <label class="qr-file">选择支付宝收款码图片
+              <input type="file" id="payAlipayQr" accept="image/*">
+            </label>
+            <span class="qr-name" id="alipayQrName">尚未选择图片</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-panel="wechat" hidden>
+        <div class="qr-upload">
+          <div class="qr-preview" id="wechatQrPreview">微信<br>收款码预览</div>
+          <div class="qr-upload-main">
+            <p><b>上传你的微信收款码</b>，不用填微信号。每周一以 CNY 结算扫码打入：新用户首结满 20 CNY 起打（只一次），之后满 50 CNY 起打，不满顺延累计。请上传清晰、完整的收款码图片；收款码失效或传错会导致打款失败、顺延下一周。可用地区以正式版开通范围为准。</p>
+            <label class="qr-file">选择微信收款码图片
+              <input type="file" id="payWechatQr" accept="image/*">
+            </label>
+            <span class="qr-name" id="wechatQrName">尚未选择图片</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-panel="bank" hidden>
+        <div class="pay-grid">
+          <div class="field">
+            <label for="payBankAccount">银行卡号 / IBAN</label>
+            <input type="text" id="payBankAccount" placeholder="粘贴卡号或 IBAN" autocomplete="off" spellcheck="false">
+            <small>以 CNY 结算：新用户首结满 20 CNY 起打（只一次），之后满 50 CNY 起打；到账币种与时间以银行处理为准。</small>
+          </div>
+          <div class="field">
+            <label for="payBankName">开户人姓名</label>
+            <input type="text" id="payBankName" placeholder="与银行账户一致" autocomplete="off">
+            <small>正式版会再确认开户行与国家/地区。</small>
+          </div>
+        </div>
+      </div>
+
+      <div data-panel="usdt" hidden>
+        <div class="pay-grid">
+          <div class="field">
+            <label for="payNetwork">收款网络</label>
+            <select id="payNetwork">
+              <option value="Plasma" selected>Plasma</option>
+              <option value="OKX Chain">OKX Chain（X Layer）</option>
+              <option value="BNB Smart Chain">币安链 BNB Smart Chain（BEP20）</option>
+            </select>
+            <small>USDT 只支持 Plasma、OKX Chain 和币安链三条网络，其他网络不支持。网络必须和收款钱包对应，选错网络可能找不回。新用户首结满 3 USDT 起打（只一次），之后满 10 USDT 起打。</small>
+          </div>
+          <div class="field">
+            <label for="payWallet">USDT 收款钱包</label>
+            <input type="text" id="payWallet" placeholder="粘贴你的收款钱包" autocomplete="off" spellcheck="false">
+            <small>只需要填收款钱包，永远不要填助记词或私钥——平台不会向你要。</small>
+          </div>
+        </div>
+      </div>
+
+      <p class="pay-error" id="payError" role="alert"></p>
+      <div class="pay-actions">
+        <button class="btn primary" id="paySaveBtn">保存收款方式</button>
+        <button class="btn" id="payDemoBtn">填入演示示例</button>
+        <span class="note" style="margin:0">演示环境只在本页校验格式、收款码图片只在本页预览，均不上传不保存，刷新即清除；请勿填写真实账号或上传真实收款码。</span>
+      </div>
+      <div class="pay-saved" id="paySaved" aria-live="polite">
+        <b>✓ 收款方式已设置</b>
+        <div class="dest" id="paySavedDest">—</div>
+        <img id="paySavedQr" alt="已设置的收款码预览">
+        <span id="paySavedMeta">每周一结算到这里：新用户首结满 20 CNY / 满 3 USDT 起打（只一次），之后满 50 CNY / 满 10 USDT 起打，不满顺延累计。</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- 下载桌面客户端 + 知情确认 -->
+  <section class="block" id="download">
+    <div class="block-head">
+      <h2>第三步：下载软件，点开始</h2>
+      <p>装到你那台电脑上，登录同一个账号，点「开始」就完事了。下载前请把下面三条看完、点上。</p>
+    </div>
+    <div class="split">
+      <article class="card">
+        <h3>官网负责</h3>
+        <ul>
+          <li><b>注册 / 登录</b>账号</li>
+          <li><b>收益测算</b>与各型号收益</li>
+          <li><b>绑定收款方式</b>（支付宝 / 微信 / 银行卡 / USDT）</li>
+          <li><b>邀请代理</b>说明与邀请码</li>
+          <li>提供<b>桌面客户端下载</b>入口</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>桌面客户端负责</h3>
+        <ul>
+          <li>登录同一账号，<b>自动识别显卡、绑定设备</b></li>
+          <li><b>一键连接</b>开始、随时停止</li>
+          <li>按开放时段自动启停，控制温度与功耗</li>
+          <li>显示已运行时长与已赚金额，上报到你的账号</li>
+        </ul>
+      </article>
+    </div>
+    <article class="card consent">
+      <h3>下载前，请逐项确认你都清楚</h3>
+      <p>先注册 / 登录、填好收款方式、三项全部点选后即可下载。没看懂的，先去看下面的<a href="#terms">条款说明</a>。</p>
+      <div class="consent-list">
+        <button class="toggle-row" data-consent aria-pressed="false">
+          <span class="box" aria-hidden="true"></span>
+          <span><b>我知道运行的是算力任务，会高负载发热耗电</b><small>在客户端一键连接后显卡会持续高负载运行，明显发热、耗电并占用性能；运行时长和已赚金额会在客户端一直显示，停止后即不再运行。</small></span>
+        </button>
+        <button class="toggle-row" data-consent aria-pressed="false">
+          <span class="box" aria-hidden="true"></span>
+          <span><b>我知道收益浮动、不保底</b><small>官网测算数字只是估算。实际到账随任务量与行情变化，每周一按实际收益结算，平台不承诺最低金额。</small></span>
+        </button>
+        <button class="toggle-row" data-consent aria-pressed="false">
+          <span class="box" aria-hidden="true"></span>
+          <span><b>我随时可以停，电费自理</b><small>在客户端一键停止后不再运行，已赚的部分照常计入本周结算；运行产生的电费由我承担。</small></span>
+        </button>
+      </div>
+      <button class="btn primary download-btn" id="downloadBtn">先注册 / 登录，再下载桌面客户端</button>
+      <p class="note">演示环境没有可下载的安装包，按钮只演示下载前的流程；正式版会在这里提供桌面客户端下载。安装后请用官网注册的同一账号登录。</p>
+    </article>
+  </section>
+
+  <!-- 邀请代理 -->
+  <section class="block" id="agent">
+    <div class="block-head">
+      <h2>邀请朋友，你也多赚一份</h2>
+      <p>把邀请码发给朋友，他开始赚钱，你就拿佣金——平台出，不扣他的钱。从 <b>2%</b> 起，带来的人越多、跑得越勤，最高 <b>5%</b>。</p>
+    </div>
+    <div class="tiers" aria-label="代理佣金档位">
+      <article class="card tier">
+        <span class="rate">2%</span>
+        <h3>基础档</h3>
+        <p>注册账号即为代理，开始推荐就按 2% 计佣金。</p>
+      </article>
+      <article class="card tier">
+        <span class="rate">3%</span>
+        <h3>进阶档</h3>
+        <p>有效活跃下线 ≥ 10 人，且在线率 ≥ 40%（人均日均约 4.8 小时）。</p>
+      </article>
+      <article class="card tier">
+        <span class="rate">4%</span>
+        <h3>资深档</h3>
+        <p>有效活跃下线 ≥ 30 人，且在线率 ≥ 50%（人均日均约 6 小时）。</p>
+      </article>
+      <article class="card tier hot">
+        <span class="rate">5%</span>
+        <h3>合伙人档</h3>
+        <p>有效活跃下线 ≥ 100 人，且在线率 ≥ 60%（人均日均约 7.2 小时）。</p>
+      </article>
+    </div>
+    <article class="card agent-card">
+      <h3>档位怎么定：三条口径写明</h3>
+      <div class="rule-rows">
+        <div><b>在线率怎么算</b><p>以<b>每天 12 小时 = 100%</b> 折算：在线率 = 有效活跃下线当月人均累计运行时长 ÷（当月天数 × 12 小时），超过 100% 按 100% 计。例如 30 天的月份，人均累计约 144 小时 = 40%、180 小时 = 50%、216 小时 = 60%。</p></div>
+        <div><b>谁算有效活跃下线</b><p>被推荐用户当月<b>运行天数 ≥ 7 天</b>，且<b>累计运行 ≥ 120 小时</b>，两个条件都满足才计入档位人数。只注册、只开一两次的不算，避免凑人数。</p></div>
+        <div><b>什么时候生效</b><p>档位<b>按月评估、当月达标、次月生效</b>：本月人数与在线率都达到更高档，次月 1 日起按新档计佣，本月不追溯；每月重新评估，升档降档都在次月生效。</p></div>
+      </div>
+      <p style="margin-top:14px">人数与在线率以平台统计为准；被推荐用户收益浮动，佣金随实际收益浮动、不保底。佣金与你的周结收益一起结算到你绑定的收款方式，门槛同收款规则：新用户首结满 20 CNY / 满 3 USDT 起打（只一次），之后满 50 CNY / 满 10 USDT 起打，不满顺延累计。</p>
+      <div class="invite-box">
+        <div>
+          <small>你的专属邀请码</small>
+          <span class="code" id="inviteCode">登录后生成</span>
+          <small id="inviteHint">注册 / 登录后，这里会显示你的邀请码，发给朋友注册时填写即可。</small>
+        </div>
+        <button class="btn primary" id="inviteBtn">注册 / 登录拿邀请码</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- 条款 -->
+  <section class="block" id="terms">
+    <div class="block-head">
+      <h2>开始前，把这几条看清楚</h2>
+      <p>都是大白话，但每一条都算数。</p>
+    </div>
+    <article class="card terms">
+      <h3>1. 你的显卡在跑什么</h3>
+      <p>这是<b>算力出租</b>：出租期间显卡会持续高负载、发热并耗电。平台只在你于桌面客户端确认开始、且在你设定的开放时段内运行；运行时长与已赚金额在客户端实时显示。停止后即不再运行，不存在你不知情的后台运行。你需要设置的是账号与收款方式（支付宝收款码、微信收款码、银行卡或 USDT 钱包），运行在桌面客户端内一键连接开始（见第 8 条）。</p>
+      <h3>2. 收益怎么算、什么时候到账</h3>
+      <p>收益按你的显卡型号、实际运行时长和任务行情计算，官网同时写明两种结算金额：<b>以 CNY 结算的金额</b>和<b>以 USDT 结算的金额</b>，二选一、按你填写的收款方式到账。结算周期为周一至周日，<b>每周一</b>把上一周收益结算到你填写的收款方式：支付宝收款码 / 微信收款码 / 银行卡以 CNY 结算打入（可用地区以正式版开通范围为准，银行卡到账币种以银行为准），<b>新用户首结破冰：第一次结算时，CNY 结算累计满 20 CNY、USDT 结算累计满 3 USDT 即起打，只限一次</b>；首结之后恢复常规门槛，CNY 结算累计满 50 CNY、USDT 结算累计满 10 USDT 起打。未满门槛的顺延累计至下一周，不清零。收款码失效、传错或收款信息填错导致的打款失败顺延至更正后的下一周，平台永远不会向你索要助记词、私钥或支付密码。中途停止的，已产生的收益照常计入当周。</p>
+      <h3>3. 收益浮动，不保底</h3>
+      <p>官网写明的两种结算金额都是按演示口径做的<b>估算</b>。实际收益受任务量、行情价格、你的在线时长和硬件状态影响，会上下浮动，<b>平台不承诺最低收益、最低产出或固定回报</b>。行情不好时，一周的毛收益可能明显低于估算。官网展示的均为毛收益，运行产生的电费由你自行承担（见第 6 条）；你可以打开可选的电费测算，填当地 CNY 电价（CNY/度）看毛收益、电费与净收益是否平衡，再决定开几小时。</p>
+      <h3>4. 所在地法规与税务</h3>
+      <p>你须自行确认所在地法规是否允许运行此类算力任务并以此结算，并自行承担申报与税务义务。正式版上线前会完成身份核验（本演示未接入），可用地区以正式版开通范围为准。</p>
+      <h3>5. 随时可停</h3>
+      <p>你可以<b>随时在桌面客户端一键停止</b>出租，无需理由、不扣罚金。停止后任务安全结束，已赚部分计入当周、按周结规则到账。再次开始前，知情确认仍然有效，但条款有更新时会重新请你确认。</p>
+      <h3>6. 发热、耗电与电费平衡</h3>
+      <p>官网展示的均为毛收益，运行产生的<b>电费由你自行承担</b>，不在周结到账金额中扣除、也不另行报销。长时间高负载运行会明显发热、耗电，并增加风扇与硬件损耗，请保证散热通风；温度过高时任务会自动降速或暂停，收益相应减少。</p>
+      <h3>7. 旧型号的风险提示</h3>
+      <p>算力任务的需求和支持的型号会随时间变化，较旧型号（RTX 20 / 30 / 40 系）未来可能不再被支持。如果你用的是这类显卡，请把「可能某天就赚不了了」算进决定里，不要为此专门购置硬件。</p>
+      <h3>8. 账号、官网与桌面客户端</h3>
+      <p>参与前须先在<b>官网注册账号</b>：收款方式、绑定设备、运行时长与每周收益都记在你的账号 ID 下，结算按账号对账。官网用于注册、登录、收益测算、设置收款方式、邀请代理说明和提供客户端下载，<b>官网本身不能调用显卡或开始运行任务</b>；真实的一键连接在<b>桌面客户端</b>内完成——在出租显卡的电脑上安装客户端、登录同一账号，客户端自动识别显卡并绑定设备后才能开始。账号与收款信息请妥善保管，平台永远不会向你索要密码、助记词、私钥或支付密码。</p>
+      <h3>9. 邀请代理佣金</h3>
+      <p>代理佣金由平台支付，不扣被推荐用户的到账，以被推荐用户实际产生的收益为基数：<b>基础档 2%</b>；有效活跃下线 ≥ 10 人且在线率 ≥ 40% 升 <b>3%</b>；≥ 30 人且在线率 ≥ 50% 升 <b>4%</b>；≥ 100 人且在线率 ≥ 60% 升 <b>5%</b>。口径：<b>在线率以每天 12 小时 = 100% 折算</b>（有效活跃下线当月人均累计运行时长 ÷（当月天数 × 12 小时），超过 100% 按 100% 计）；<b>有效活跃下线</b>指当月运行天数 ≥ 7 天且累计运行 ≥ 120 小时的被推荐用户，两个条件都满足才计入人数；档位<b>按月评估、当月达标、次月 1 日起生效</b>，当月不追溯，升档降档都在次月生效。人数与在线率以平台统计为准；佣金随被推荐用户实际收益浮动、不保底，随周结结算到代理绑定的收款方式。</p>
+      <h3>10. 这是演示</h3>
+      <p>本页为官网产品演示：注册 / 登录、收益测算、金额与邀请码均为模拟，不创建真实账号、不产生真实任务与真实转账，也不提供可下载的客户端，估算口径不是实时行情。正式上线前，平台需完成各目标地区的合规审查、支付与税务方案，条款以正式版为准。</p>
+    </article>
+    <div class="alert"><b>一句话总结：</b>官网注册账号绑定收款、下载桌面客户端登录同一账号一键连接运行算力任务（官网不能调用显卡）、高负载发热耗电且电费自理、收益浮动不保底、每周一到账（CNY 结算或 USDT 结算，金额都写明；新用户首结满 20 CNY / 满 3 USDT 起打只一次，之后满 50 CNY / 满 10 USDT）、随时可停。能接受这些，再开始。</div>
+
+    <article class="card faq">
+      <details open>
+        <summary>到底是干嘛的？一句话说清</summary>
+        <p>你电脑里的显卡大部分时间闲着。装上我们的软件，睡觉时它自动用显卡干算力活，赚到的钱每周一打给你。你要做的只有三件事：注册、填收款、装软件点开始。</p>
+      </details>
+      <details>
+        <summary>我什么都不懂，需要设置什么吗？</summary>
+        <p>不需要懂技术：官网注册账号、测算收益、填好收款方式；再下载桌面客户端登录同一账号，确认知情说明后在客户端一键连接。运行中你只会看到三样东西：跑了多久、赚了多少、什么时候到账。</p>
+      </details>
+      <details>
+        <summary>为什么官网不能直接开始？</summary>
+        <p>官网是网页，调用不了你的显卡，也没法在你关掉页面后按时段稳定运行。官网负责注册、测算、绑定收款和下载入口；真正的一键连接、启停和温度功耗控制都在桌面客户端里完成，客户端登录的是你在官网注册的同一账号。</p>
+      </details>
+      <details>
+        <summary>为什么估算和实际到账可能不一样？</summary>
+        <p>因为收益跟着任务量和行情走：行情涨，同样时长赚得多；行情跌或任务变少，就赚得少。估算只是帮你做决定用的参考，周结按实际收益算，所以条款里写明浮动、不保底。</p>
+      </details>
+      <details>
+        <summary>毛收益什么时候到账？</summary>
+        <p>一周的毛收益攒在一起，每周一统一结算到你填的收款方式：支付宝收款码、微信收款码、银行卡以 CNY 结算打入，USDT 钱包以 USDT 结算打入。两种金额在测算里都写明。<b>新用户首结破冰</b>：第一次结算满 20 CNY（或满 3 USDT）就起打，只限一次，让你先确认能到账；首结之后恢复常规门槛，满 50 CNY / 满 10 USDT 起打。未满门槛的顺延累计到下一周，不会丢；中途停止的，已赚部分照常计入当周。</p>
+      </details>
+      <details>
+        <summary>跑到一半想用电脑打游戏怎么办？</summary>
+        <p>在桌面客户端直接点停止就行，已赚的不会清零，照常计入本周结算。用完想再开，再点开始即可。</p>
+      </details>
+      <details>
+        <summary>电费会不会比赚的还多？</summary>
+        <p>看你的电价。官网默认展示毛收益，打开测算区的「算一下电费划不划算」，填当地 CNY 电价（CNY/度，不是 CNY 的先换算成 CNY），就会算出预计用电、电费、净收益和打平电价。净收益为负就说明这个电价下不划算，可以缩短开放时长或先不开。</p>
+      </details>
+      <details>
+        <summary>邀请朋友，我能拿多少佣金？</summary>
+        <p>从 2% 起，按月评估升档：有效活跃下线 ≥ 10 人且在线率 ≥ 40% 升 3%；≥ 30 人且 ≥ 50% 升 4%；≥ 100 人且 ≥ 60% 升 5%。在线率以每天 12 小时 = 100% 折算（当月人均累计时长 ÷（当月天数 × 12 小时））；有效活跃下线要当月运行 ≥ 7 天且累计 ≥ 120 小时才算人数；当月达标、次月 1 日起按新档计佣，本月不追溯。佣金由平台支付，不扣朋友的到账，随你的周结一起结算。</p>
+      </details>
+      <details>
+        <summary>收款方式设置错了怎么办？能改吗？</summary>
+        <p>正式版随时可改，改完从下一次周结生效；已经打出的款改不了，所以保存前请核对一遍：支付宝 / 微信看收款码预览是不是你自己的、是否清晰完整，USDT 看网络（只支持 Plasma、OKX Chain、币安链）和收款钱包是否对应。平台永远不会向你要助记词、私钥或支付密码，遇到索要的一律是诈骗。</p>
+      </details>
+      <details>
+        <summary>注册账号后，流程是怎样的？</summary>
+        <p>① 官网注册拿到账号 ID；② 在账号下绑定收款方式；③ 在要出租显卡的电脑上下载桌面客户端；④ 客户端登录同一账号，自动识别显卡并绑定这台设备；⑤ 在客户端一键连接开始，运行时长上报到你的账号；⑥ 每周一按账号累计收益打到绑定的收款方式。</p>
+      </details>
+      <details>
+        <summary>中国大陆能用吗？</summary>
+        <p>本页是官网演示，可以先注册体验完整流程；正式版可用地区以正式版开通范围为准，本页不构成对任何地区用户的收益承诺。</p>
+      </details>
+    </article>
+  </section>
+
+  <footer>
+    闲算 IdleGPU · 演示 Demo。简单说：注册账号 → 填收款 → 下载软件点开始 → 每周一收钱（新用户首结满 20 CNY / 满 3 USDT 起打，只一次；之后满 50 CNY / 满 10 USDT）。收益浮动不保底、随时可停，运行时显卡会发热耗电、电费自理。页面金额均为演示估算，不产生真实任务或转账。型号名单按公开算力榜整理（StackingHash、WhatToMine，2026-12-22，共 30 款）。
+  </footer>
+</main>
+
+<div class="modal" id="authModal" hidden>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-top">
+      <div><h2 id="authTitle">注册账号</h2><p id="authSub">注册后绑定收款方式，再下载桌面客户端登录同一账号一键连接。</p></div>
+      <button class="auth-close" id="authCloseBtn" aria-label="关闭">✕</button>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+      <button class="auth-tab" id="tabRegister" role="tab" aria-selected="true">注册</button>
+      <button class="auth-tab" id="tabLogin" role="tab" aria-selected="false">登录</button>
+    </div>
+    <p class="auth-error" id="authError" role="alert"></p>
+
+    <form id="registerForm" novalidate>
+      <div class="field"><label for="regName">昵称</label>
+        <input type="text" id="regName" placeholder="比如：阿哲" autocomplete="nickname" maxlength="20"></div>
+      <div class="field"><label for="regEmail">邮箱（登录账号）</label>
+        <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="field"><label for="regRegion">所在国家 / 地区</label>
+        <select id="regRegion">
+          <option value="">请选择</option>
+          <option>中国大陆</option><option>中国香港</option><option>中国台湾</option>
+          <option>新加坡</option><option>马来西亚</option><option>泰国</option><option>越南</option>
+          <option>菲律宾</option><option>印度尼西亚</option>
+          <option>日本</option><option>韩国</option><option>澳大利亚</option><option>其他国家 / 地区</option>
+        </select>
+        <small>选你所在的国家 / 地区，用于账号记录与周结对账。</small></div>
+      <div class="field"><label for="regInvite">邀请码（选填）</label>
+        <input type="text" id="regInvite" placeholder="朋友的邀请码，没有可不填" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="regPassword">设置密码</label>
+        <input type="password" id="regPassword" placeholder="至少 8 位（演示请勿填真实密码）" autocomplete="new-password"></div>
+      <div class="field"><label for="regPassword2">再次输入密码</label>
+        <input type="password" id="regPassword2" placeholder="与上面一致" autocomplete="new-password"></div>
+      <button type="button" class="toggle-row agree-row" id="agreeToggle" aria-pressed="false">
+        <span class="box" aria-hidden="true"></span>
+        <span><b>我已阅读并同意条款与知情说明</b><small>包括：高负载发热耗电、电费自理、收益浮动不保底、随时可停；官网不能调用显卡，真实运行需桌面客户端。</small></span>
+      </button>
+      <button type="submit" class="btn primary auth-submit">注册并登录（演示）</button>
+      <div class="auth-alt">
+        <button type="button" id="regDemoBtn">填入演示注册信息</button>
+        <button type="button" id="goLoginBtn">已有账号？去登录</button>
+      </div>
+    </form>
+
+    <form id="loginForm" novalidate hidden>
+      <div class="field"><label for="loginEmail">邮箱</label>
+        <input type="email" id="loginEmail" placeholder="注册时用的邮箱" autocomplete="email"></div>
+      <div class="field"><label for="loginPassword">密码</label>
+        <input type="password" id="loginPassword" placeholder="至少 8 位（演示请勿填真实密码）" autocomplete="current-password"></div>
+      <button type="submit" class="btn primary auth-submit">登录（演示）</button>
+      <div class="auth-alt">
+        <button type="button" id="loginDemoBtn">填入演示账号</button>
+        <button type="button" id="forgotBtn">忘记密码</button>
+        <button type="button" id="goRegisterBtn">没有账号？去注册</button>
+      </div>
+    </form>
+    <p class="auth-demo-note"><b>演示模拟：</b>这里不会创建真实账号，邮箱和密码不上传、不保存，刷新页面即清除。正式版注册后，请下载桌面客户端用同一账号登录并绑定设备。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* 演示估算口径（页面已标注为估算、非实时行情） */
+var RATE_PER_SCORE_DAY=0.02975, CARD_HOURS=8;
+
+/* 后台结算口径（界面只展示两种结算金额，不展示口径本身）；演示数值，正式版按结算时口径计算 */
+var SETTLE_CNY_PER_USDT=6.365;
+var MIN_PAYOUT_CNY=50,MIN_PAYOUT_USDT=10;
+var FIRST_MIN_PAYOUT_CNY=20,FIRST_MIN_PAYOUT_USDT=3; /* 新用户首结破冰，只一次 */
+function cnyFromUsdt(n){return n*SETTLE_CNY_PER_USDT}
+function cny(usdtAmount,d){return cnyFromUsdt(usdtAmount).toFixed(d==null?2:d)+" CNY"}
+function usdt(usdtAmount,d){return usdtAmount.toFixed(d==null?2:d)+" USDT"}
+function dual(usdtAmount,d){return cny(usdtAmount,d)+'<span class="dual-sub">或 '+usdt(usdtAmount,d)+"</span>"}
+function yuan(cnyAmount,d){return cnyAmount.toFixed(d==null?2:d)+" CNY"}
+/* 名单内 30 款型号（公开算力榜 StackingHash / WhatToMine，2026-12-22）及演示估算口径；界面只展示收益结果 */
+var models=[
+ {name:"GeForce RTX 5090",score:421,power:535},
+ {name:"GeForce RTX 4090",score:325,power:325},
+ {name:"GeForce RTX 5080",score:228,power:260},
+ {name:"GeForce RTX 4080 Super",score:197,power:245},
+ {name:"GeForce RTX 5070 Ti",score:187,power:214},
+ {name:"GeForce RTX 4080",score:184,power:244},
+ {name:"GeForce RTX 4070 Ti Super",score:166,power:186},
+ {name:"GeForce RTX 4070 Ti",score:153,power:194},
+ {name:"GeForce RTX 3090 Ti",score:143,power:226},
+ {name:"GeForce RTX 4070 Super",score:141,power:169},
+ {name:"GeForce RTX 5070",score:129,power:156},
+ {name:"GeForce RTX 3080 Ti",score:129,power:216},
+ {name:"GeForce RTX 3090",score:129,power:263},
+ {name:"GeForce RTX 4070",score:122,power:136},
+ {name:"GeForce RTX 3080",score:109,power:165},
+ {name:"GeForce RTX 5060 Ti 8 GB",score:99,power:180},
+ {name:"GeForce RTX 5060 Ti 16 GB",score:93.5,power:94},
+ {name:"GeForce RTX 4060 Ti 16 GB",score:93.2,power:118},
+ {name:"GeForce RTX 2080 Ti",score:90,power:220},
+ {name:"GeForce RTX 3070 Ti",score:80.8,power:129},
+ {name:"GeForce RTX 5060",score:78.9,power:91},
+ {name:"GeForce RTX 3070",score:75.8,power:119},
+ {name:"GeForce RTX 2080 Super",score:70,power:190},
+ {name:"GeForce RTX 2080",score:65,power:170},
+ {name:"GeForce RTX 3060 Ti",score:63.9,power:102},
+ {name:"GeForce RTX 4060",score:62.7,power:91},
+ {name:"GeForce RTX 2070 Super",score:60,power:150},
+ {name:"GeForce RTX 5050",score:54.6,power:64},
+ {name:"GeForce RTX 2070",score:51,power:140},
+ {name:"GeForce RTX 3060",score:46.6,power:71}
+];
+function earnPerHour(m){return m.score*RATE_PER_SCORE_DAY/24}
+function estimate(m,hoursPerDay){
+  var day=earnPerHour(m)*hoursPerDay;
+  return {day:day,week:day*7};
+}
+
+var payoutSaved=null; /* 演示：只存本页内存，刷新清除 */
+var currentUser=null,registeredUser=null; /* 演示账号：只存本页内存，不上传不保存，刷新清除 */
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+var toastTimer=null;
+function toast(msg){
+  var t=$("#toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("on")},3600);
+}
+
+/* ---------- 收益测算 ---------- */
+var sel=$("#myModel");
+models.forEach(function(m){
+  var o=document.createElement("option");
+  o.value=models.indexOf(m);o.textContent=m.name;
+  if(m.name.indexOf("4060 Ti")>=0)o.selected=true;
+  sel.appendChild(o);
+});
+function currentModel(){return models[parseInt(sel.value,10)]}
+function tierName(hours){
+  return hours===8?"夜间档":hours===12?"闲时档":hours===24?"全天开放":"自定义";
+}
+function renderCalc(){
+  var hours=parseInt($("#myHours").value,10);
+  var e=estimate(currentModel(),hours);
+  $("#myHoursOut").textContent=hours+" 小时";
+  $$("[data-hours]").forEach(function(b){
+    b.setAttribute("aria-pressed",parseInt(b.dataset.hours,10)===hours?"true":"false");
+  });
+  $("#cTier").textContent=tierName(hours)+" · "+hours+" 小时/天";
+  $("#cDay").innerHTML=dual(e.day);
+  $("#cWeek").innerHTML=dual(e.week);
+  $("#cHoursWeek").textContent=(hours*7)+" 小时";
+  var wkCny=cnyFromUsdt(e.week);
+  $("#cFirstPay").innerHTML="<b>首结破冰（新用户第一次结算，只一次）：</b>满 "+FIRST_MIN_PAYOUT_CNY+" CNY 或满 "+FIRST_MIN_PAYOUT_USDT+" USDT 就起打。按当前测算一周约 "+yuan(wkCny)+"，或 "+usdt(e.week)+"——CNY 结算"+(wkCny>=FIRST_MIN_PAYOUT_CNY?"已达首结门槛":"未达首结门槛，顺延累计")+"，USDT 结算"+(e.week>=FIRST_MIN_PAYOUT_USDT?"已达首结门槛":"未达首结门槛，顺延累计")+"。首结之后恢复满 "+MIN_PAYOUT_CNY+" CNY / 满 "+MIN_PAYOUT_USDT+" USDT 起打。";
+  $("#heroWeek").innerHTML=dual(e.week);
+  $("#heroDay").innerHTML=dual(e.day);
+  $("#heroHours").textContent=hours+" 小时（"+tierName(hours)+"）";
+  var exm=document.getElementById("exModel");if(exm)exm.textContent=currentModel().name;
+  var am=document.getElementById("acctModel");
+  if(am)am.textContent=currentModel().name;
+  if(typeof renderElec==="function")renderElec();
+}
+["myModel","myHours"].forEach(function(id){
+  $("#"+id).addEventListener("input",renderCalc);
+  $("#"+id).addEventListener("change",renderCalc);
+});
+$$("[data-hours]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("#myHours").value=b.dataset.hours;renderCalc();
+  });
+});
+
+/* ---------- 各型号收益卡 ---------- */
+var showAll=false;
+function renderCards(){
+  var grid=$("#gpuGrid");grid.innerHTML="";
+  var list=showAll?models:models.slice(0,8);
+  list.forEach(function(m,idx){
+    var e=estimate(m,CARD_HOURS),eIdle=estimate(m,12);
+    var el=document.createElement("article");
+    el.className="card gpu";
+    el.innerHTML="<h3>"+m.name+"</h3>"+
+      '<div class="per">第 '+(idx+1)+' 名 · 夜间档 '+CARD_HOURS+' 小时/天估算</div>'+
+      '<div class="earn">'+cnyFromUsdt(e.week).toFixed(2)+' <small>CNY / 周结到账（CNY 结算）</small></div>'+
+      '<div class="usdt-earn">或 '+e.week.toFixed(2)+' <small>USDT / 周结到账（USDT 结算）</small></div>'+
+      '<div class="day-earn">每日毛收益约 '+cny(e.day)+'，或 '+usdt(e.day)+'</div>'+
+      '<div class="idle-earn">闲时档 12 小时/天：每周约 '+cny(eIdle.week)+'，或 '+usdt(eIdle.week)+'</div>'+
+      '<button class="pick-btn" data-pick="'+models.indexOf(m)+'">用这张算一算</button>';
+    grid.appendChild(el);
+  });
+  $$("[data-pick]").forEach(function(b){
+    b.addEventListener("click",function(){
+      sel.value=b.dataset.pick;renderCalc();
+      document.getElementById("start").scrollIntoView({behavior:"smooth"});
+      toast("已换成 "+currentModel().name+"，拉一拉时长看看收益变化");
+    });
+  });
+  $("#moreBtn").textContent=showAll?"收起，只看前 8 款":"展开全部 30 款";
+}
+$("#moreBtn").addEventListener("click",function(){showAll=!showAll;renderCards()});
+
+/* ---------- 电费平衡测算（可选，默认只看毛收益） ---------- */
+$("#elecToggle").addEventListener("click",function(){
+  var body=$("#elecBody"),open=body.classList.toggle("on");
+  this.setAttribute("aria-expanded",open?"true":"false");
+  $("#elecChevron").textContent=open?"－":"＋";
+  if(open)renderElec();
+});
+$("#elecPrice").addEventListener("input",renderElec);
+function renderElec(){
+  var m=currentModel(),hours=parseInt($("#myHours").value,10);
+  var price=parseFloat($("#elecPrice").value);
+  if(!(price>=0))price=0;
+  var kwh=m.power/1000*hours;
+  var gross=cnyFromUsdt(estimate(m,hours).day);
+  var cost=kwh*price;
+  var net=gross-cost;
+  var breakeven=kwh>0?gross/kwh:0;
+  $("#eKwh").textContent=kwh.toFixed(2)+" 度/天";
+  $("#eGross").innerHTML=yuan(gross)+'<span class="dual-sub">或 '+usdt(estimate(m,hours).day)+"</span>";
+  $("#eCost").textContent=yuan(cost);
+  $("#eNetDay").textContent=(net<0?"−":"")+yuan(Math.abs(net));
+  $("#eNetWeek").textContent=(net<0?"−":"")+yuan(Math.abs(net*7));
+  $("#eBreakeven").textContent=breakeven.toFixed(2)+" CNY/度";
+  var v=$("#eVerdict");
+  if(net<=0){
+    v.className="verdict bad";
+    v.textContent="✕ 不平衡：这个电价下电费盖过毛收益，每天净亏 "+yuan(Math.abs(net))+"。建议先不开，或等电价低的时段再跑。";
+  }else if(cost>gross*0.5){
+    v.className="verdict thin";
+    v.textContent="△ 基本平衡但很薄：电费吃掉一半以上毛收益，每天净赚 "+yuan(net)+"。电价再涨或行情再跌就可能转负。";
+  }else{
+    v.className="verdict";
+    v.textContent="✓ 划算：电费占毛收益约 "+Math.round(cost/gross*100)+"%，每天净赚 "+yuan(net)+"，睡觉时跑也稳稳为正。";
+  }
+}
+
+/* ---------- 收款方式绑定 ---------- */
+var payMethod="alipay";
+$$(".pay-tab").forEach(function(tab){
+  tab.addEventListener("click",function(){
+    payMethod=tab.dataset.method;
+    $$(".pay-tab").forEach(function(t){t.setAttribute("aria-selected",t===tab?"true":"false")});
+    $$("[data-panel]").forEach(function(pn){pn.hidden=pn.dataset.panel!==payMethod});
+    $("#payError").classList.remove("on");
+  });
+});
+function maskDest(v){
+  v=v.replace(/\s+/g,"");
+  if(v.length<=8)return v.slice(0,2)+"****"+v.slice(-2);
+  return v.slice(0,6)+"…"+v.slice(-4);
+}
+var qrState={alipay:null,wechat:null};
+function setQrPreview(method,dataUrl,name){
+  qrState[method]={dataUrl:dataUrl,name:name};
+  var box=$("#"+method+"QrPreview");
+  box.innerHTML="";
+  var img=document.createElement("img");
+  img.src=dataUrl;img.alt=(method==="alipay"?"支付宝":"微信")+"收款码预览";
+  box.appendChild(img);
+  $("#"+method+"QrName").textContent="已选择："+name;
+}
+["alipay","wechat"].forEach(function(method){
+  $("#pay"+(method==="alipay"?"Alipay":"Wechat")+"Qr").addEventListener("change",function(){
+    var file=this.files&&this.files[0];
+    if(!file)return;
+    if(file.type.indexOf("image/")!==0){
+      $("#payError").textContent="收款码请上传图片文件（JPG / PNG 等）。";
+      $("#payError").classList.add("on");this.value="";return;
+    }
+    if(file.size>8*1024*1024){
+      $("#payError").textContent="收款码图片太大了，请上传 8 MB 以内的图片。";
+      $("#payError").classList.add("on");this.value="";return;
+    }
+    var reader=new FileReader();
+    reader.onload=function(){
+      $("#payError").classList.remove("on");
+      setQrPreview(method,String(reader.result),file.name);
+      toast("收款码已预览，核对无误后点保存");
+    };
+    reader.readAsDataURL(file);
+  });
+});
+function demoQrDataUrl(label){
+  var c=document.createElement("canvas");c.width=c.height=320;
+  var x=c.getContext("2d");
+  x.fillStyle="#ffffff";x.fillRect(0,0,320,320);
+  x.fillStyle="#10202b";
+  var seed=label.length*37+11;
+  for(var r=0;r<21;r++)for(var col=0;col<21;col++){
+    seed=(seed*1103515245+12345)%2147483648;
+    if(seed%100<42)x.fillRect(28+col*12.6,28+r*12.6,11,11);
+  }
+  [[28,28],[222,28],[28,222]].forEach(function(pt){
+    x.fillStyle="#10202b";x.fillRect(pt[0],pt[1],70,70);
+    x.fillStyle="#ffffff";x.fillRect(pt[0]+12,pt[1]+12,46,46);
+    x.fillStyle="#10202b";x.fillRect(pt[0]+24,pt[1]+24,22,22);
+  });
+  x.fillStyle="#ffffff";x.fillRect(88,132,144,56);
+  x.fillStyle="#b42318";x.font="bold 30px sans-serif";
+  x.textAlign="center";x.fillText("演示收款码",160,170);
+  return c.toDataURL("image/png");
+}
+var DEMO_FILL={
+  usdt:function(){$("#payNetwork").value="Plasma";$("#payWallet").value="0x1234567890abcdef1234567890abcdef12345678"},
+  alipay:function(){setQrPreview("alipay",demoQrDataUrl("alipay"),"演示-支付宝收款码.png")},
+  wechat:function(){setQrPreview("wechat",demoQrDataUrl("wechat"),"演示-微信收款码.png")},
+  bank:function(){$("#payBankAccount").value="6222000000000000";$("#payBankName").value="Demo User"}
+};
+$("#payDemoBtn").addEventListener("click",function(){
+  DEMO_FILL[payMethod]();
+  $("#payError").classList.remove("on");
+  toast("已填入演示示例，点保存看看流程");
+});
+function payFail(msg){
+  var e=$("#payError");e.textContent=msg;e.classList.add("on");
+  payoutSaved=null;$("#paySaved").classList.remove("on");refreshDownload();renderAccount();
+}
+$("#paySaveBtn").addEventListener("click",function(){
+  if(!currentUser){
+    var e0=$("#payError");e0.textContent="收款方式要绑定到账号，请先注册或登录。";e0.classList.add("on");
+    openAuth("register");return;
+  }
+  var label,dest,qr=null;
+  if(payMethod==="usdt"){
+    var net=$("#payNetwork").value,destValue=$("#payWallet").value.trim();
+    if(!/^0x[0-9a-fA-F]{40}$/.test(destValue))
+      return payFail(net+" 收款钱包应以 0x 开头、共 42 位，请核对后再保存。USDT 只支持 Plasma、OKX Chain 和币安链。");
+    label="USDT（"+net+"）";dest=destValue;
+  }else if(payMethod==="alipay"||payMethod==="wechat"){
+    var appName=payMethod==="alipay"?"支付宝":"微信";
+    qr=qrState[payMethod];
+    if(!qr)return payFail("请先上传你的"+appName+"收款码图片，再保存。");
+    label=appName+"收款码";dest=qr.name;
+  }else{
+    dest=$("#payBankAccount").value.trim().replace(/\s+/g,"");
+    if(dest.length<8)return payFail("银行卡号 / IBAN 看起来太短，请核对。");
+    if(!$("#payBankName").value.trim())return payFail("请填开户人姓名，与银行账户一致。");
+    label="银行卡";
+  }
+  $("#payError").classList.remove("on");
+  payoutSaved={method:payMethod,label:label,masked:qr?dest:maskDest(dest)};
+  $("#paySavedDest").textContent=label+" · "+payoutSaved.masked;
+  var savedQr=$("#paySavedQr");
+  if(qr){savedQr.src=qr.dataUrl;savedQr.classList.add("on");}
+  else{savedQr.removeAttribute("src");savedQr.classList.remove("on");}
+  var wk=estimate(currentModel(),parseInt($("#myHours").value,10)).week;
+  $("#paySavedMeta").textContent=(payMethod==="usdt"?"每周一以 USDT 结算打到这里，按当前测算预计周结 "+usdt(wk)+"（CNY 结算则为 "+cny(wk)+"）；新用户首结满 "+FIRST_MIN_PAYOUT_USDT+" USDT 起打（只一次，当前测算"+(wk>=FIRST_MIN_PAYOUT_USDT?"已达":"未达")+"），之后满 "+MIN_PAYOUT_USDT+" USDT 起打，不满顺延累计。演示环境未上传、未保存。":"每周一以 CNY 结算打到这里，按当前测算预计周结 "+cny(wk)+"（USDT 结算则为 "+usdt(wk)+"）；新用户首结满 "+FIRST_MIN_PAYOUT_CNY+" CNY 起打（只一次，当前测算"+(cnyFromUsdt(wk)>=FIRST_MIN_PAYOUT_CNY?"已达":"未达")+"），之后满 "+MIN_PAYOUT_CNY+" CNY 起打，不满顺延累计。演示环境未上传、未保存。");
+  $("#paySaved").classList.add("on");
+  refreshDownload();renderAccount();
+  toast("收款方式已绑定到账号 "+currentUser.id+"。确认知情事项后即可下载桌面客户端。");
+});
+
+/* ---------- 知情确认与下载入口 ---------- */
+function refreshDownload(){
+  var boxes=$$("[data-consent]");
+  var done=boxes.filter(function(b){return b.getAttribute("aria-pressed")==="true"}).length;
+  var btn=$("#downloadBtn");
+  btn.disabled=!!currentUser&&!!payoutSaved&&done<boxes.length;
+  btn.textContent=!currentUser?"先注册 / 登录，再下载桌面客户端":
+    (!payoutSaved?"先绑定收款方式，再下载桌面客户端":
+    (done<boxes.length?"已确认 "+done+"/"+boxes.length+" 项，全部确认后下载桌面客户端":"下载桌面客户端（演示）"));
+}
+$$("[data-consent]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var on=b.getAttribute("aria-pressed")==="true";
+    b.setAttribute("aria-pressed",on?"false":"true");
+    b.querySelector(".box").textContent=on?"":"✓";
+    refreshDownload();
+  });
+});
+$("#downloadBtn").addEventListener("click",function(){
+  if(!currentUser){openAuth("register");toast("先注册或登录账号，收款和收益都记在账号下");return;}
+  if(!payoutSaved){document.getElementById("payout").scrollIntoView({behavior:"smooth"});toast("先把收款方式绑定到账号，再下载客户端");return;}
+  toast("演示环境没有可下载的安装包。正式版下载桌面客户端后，登录账号 "+currentUser.id+" 即可绑定设备、一键连接。");
+});
+
+/* ---------- 邀请代理 ---------- */
+function renderInvite(){
+  if(currentUser){
+    $("#inviteCode").textContent="IDLE-"+currentUser.id.replace("U-","");
+    $("#inviteHint").textContent="把邀请码发给朋友，注册时填写即可。当前基础档 2%；当月达标、次月生效。";
+    $("#inviteBtn").textContent="复制邀请码";
+  }else{
+    $("#inviteCode").textContent="登录后生成";
+    $("#inviteHint").textContent="注册 / 登录后，这里会显示你的邀请码，发给朋友注册时填写即可。";
+    $("#inviteBtn").textContent="注册 / 登录拿邀请码";
+  }
+}
+$("#inviteBtn").addEventListener("click",function(){
+  if(!currentUser){openAuth("register");return;}
+  var code=$("#inviteCode").textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(function(){
+      toast("邀请码 "+code+" 已复制，发给朋友注册时填写");
+    },function(){toast("你的邀请码是 "+code);});
+  }else{
+    toast("你的邀请码是 "+code);
+  }
+});
+
+/* ---------- 账号注册 / 登录（演示模拟，只存本页内存） ---------- */
+function maskEmail(v){var at=v.indexOf("@");if(at<1)return v;return v.slice(0,Math.min(2,at))+"***"+v.slice(at)}
+function renderAccount(){
+  var logged=!!currentUser;
+  $("#accountGuest").hidden=logged;
+  $("#accountUser").hidden=!logged;
+  $("#headerLoginBtn").hidden=logged;
+  $("#headerRegisterBtn").hidden=logged;
+  $("#userChip").classList.toggle("on",logged);
+  if(logged){
+    $("#chipName").textContent=currentUser.nick;
+    $("#chipId").textContent=currentUser.id;
+    $("#acctAvatar").textContent=currentUser.nick.slice(0,1)||"闲";
+    $("#acctName").textContent=currentUser.nick;
+    $("#acctMeta").textContent=maskEmail(currentUser.email)+" · 演示账号，刷新即清除";
+    $("#acctId").textContent=currentUser.id;
+    $("#acctRegion").textContent=currentUser.region||"—";
+    $("#acctModel").textContent=currentModel().name;
+    $("#acctDevice").textContent="未绑定 · 下载客户端登录本账号后自动绑定";
+    $("#acctPayout").textContent=payoutSaved?payoutSaved.label+" · "+payoutSaved.masked:"未设置";
+    $("#flowPayout").textContent=payoutSaved?"收款方式已绑定 ✓":"绑定收款方式";
+  }
+  renderInvite();
+}
+function openAuth(mode){
+  $("#authModal").hidden=false;
+  setAuthTab(mode||"register");
+  setTimeout(function(){
+    var el=mode==="login"?$("#loginEmail"):$("#regName");
+    if(el)el.focus();
+  },30);
+}
+function closeAuth(){$("#authModal").hidden=true;$("#authError").classList.remove("on")}
+function setAuthTab(mode){
+  var reg=mode!=="login";
+  $("#tabRegister").setAttribute("aria-selected",reg?"true":"false");
+  $("#tabLogin").setAttribute("aria-selected",reg?"false":"true");
+  $("#registerForm").hidden=!reg;
+  $("#loginForm").hidden=reg;
+  $("#authTitle").textContent=reg?"注册账号":"登录账号";
+  $("#authSub").textContent=reg?"注册后绑定收款方式，再下载桌面客户端登录同一账号一键连接。":"登录后查看账号与收款设置；一键连接在桌面客户端内。";
+  $("#authError").classList.remove("on");
+}
+function authFail(msg){var e=$("#authError");e.textContent=msg;e.classList.add("on")}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+function finishAuth(user,isNew){
+  currentUser=user;registeredUser=user;
+  closeAuth();renderAccount();refreshDownload();
+  document.getElementById("account").scrollIntoView({behavior:"smooth"});
+  toast(isNew?("注册成功（演示），账号 "+user.id+"。下一步：绑定收款方式，再下载桌面客户端登录同一账号。")
+             :("欢迎回来，"+user.nick+"（演示登录）。一键连接请在桌面客户端内开始。"));
+}
+function logout(){
+  currentUser=null;
+  renderAccount();refreshDownload();
+  toast("已退出登录（演示）。账号与收款记录只在本页内存，刷新即清除。");
+}
+$("#headerLoginBtn").addEventListener("click",function(){openAuth("login")});
+$("#headerRegisterBtn").addEventListener("click",function(){openAuth("register")});
+$("#heroLoginBtn").addEventListener("click",function(){openAuth("login")});
+$("#heroRegisterBtn").addEventListener("click",function(){openAuth("register")});
+$("#guestLoginBtn").addEventListener("click",function(){openAuth("login")});
+$("#guestRegisterBtn").addEventListener("click",function(){openAuth("register")});
+$("#tabRegister").addEventListener("click",function(){setAuthTab("register")});
+$("#tabLogin").addEventListener("click",function(){setAuthTab("login")});
+$("#goLoginBtn").addEventListener("click",function(){setAuthTab("login")});
+$("#goRegisterBtn").addEventListener("click",function(){setAuthTab("register")});
+$("#authCloseBtn").addEventListener("click",closeAuth);
+$("#authModal").addEventListener("click",function(ev){if(ev.target===this)closeAuth()});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("#authModal").hidden)closeAuth()});
+$("#agreeToggle").addEventListener("click",function(){
+  var on=this.getAttribute("aria-pressed")==="true";
+  this.setAttribute("aria-pressed",on?"false":"true");
+  this.querySelector(".box").textContent=on?"":"✓";
+});
+$("#regDemoBtn").addEventListener("click",function(){
+  $("#regName").value="阿哲";$("#regEmail").value="demo@example.com";
+  $("#regRegion").value="新加坡";$("#regPassword").value="demo12345";$("#regPassword2").value="demo12345";
+  if($("#agreeToggle").getAttribute("aria-pressed")!=="true")$("#agreeToggle").click();
+  $("#authError").classList.remove("on");
+});
+$("#loginDemoBtn").addEventListener("click",function(){
+  $("#loginEmail").value=registeredUser?registeredUser.email:"demo@example.com";
+  $("#loginPassword").value="demo12345";
+  $("#authError").classList.remove("on");
+});
+$("#forgotBtn").addEventListener("click",function(){
+  toast("演示环境没有真实账号；正式版会向注册邮箱发送重置链接。");
+});
+$("#registerForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var nick=$("#regName").value.trim(),email=$("#regEmail").value.trim(),
+      region=$("#regRegion").value,pw=$("#regPassword").value,pw2=$("#regPassword2").value;
+  if(nick.length<2)return authFail("昵称至少填 2 个字。");
+  if(!validEmail(email))return authFail("邮箱格式不对，请核对。");
+  if(!region)return authFail("请选择你所在的国家 / 地区。");
+  if(pw.length<8)return authFail("密码至少 8 位。");
+  if(pw!==pw2)return authFail("两次输入的密码不一致。");
+  if($("#agreeToggle").getAttribute("aria-pressed")!=="true")return authFail("请先点选同意条款与知情说明。");
+  var id=(registeredUser&&registeredUser.email===email)?registeredUser.id
+        :"U-"+(2000+Math.floor(Math.random()*8000));
+  finishAuth({id:id,nick:nick,email:email,region:region},true);
+});
+$("#loginForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var email=$("#loginEmail").value.trim(),pw=$("#loginPassword").value;
+  if(!validEmail(email))return authFail("邮箱格式不对，请核对。");
+  if(pw.length<8)return authFail("密码至少 8 位。");
+  if(registeredUser&&registeredUser.email===email)return finishAuth(registeredUser,false);
+  finishAuth({id:"U-"+(2000+Math.floor(Math.random()*8000)),
+    nick:email.split("@")[0].slice(0,12)||"用户",email:email,region:""},false);
+});
+$("#chipLogoutBtn").addEventListener("click",logout);
+$("#acctLogoutBtn").addEventListener("click",logout);
+$("#acctPayoutBtn").addEventListener("click",function(){
+  document.getElementById("payout").scrollIntoView({behavior:"smooth"});
+});
+
+
+/* ---------- 海报图下载（本页生成 PNG） ---------- */
+$("#posterDownloadBtn").addEventListener("click",function(){
+  var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#06382f");g.addColorStop(.58,"#0b7a68");g.addColorStop(1,"#12a58a");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign="center";x.fillStyle="#eafff8";
+  x.font="800 40px sans-serif";x.fillText("闲 算  IdleGPU",W/2,170);
+  x.fillStyle="#ffffff";x.font="900 118px sans-serif";
+  x.fillText("你睡觉，",W/2,360);
+  x.fillStyle="#7ff0d4";x.fillText("显卡赚钱",W/2,510);
+  x.fillStyle="#eafff8";x.font="600 46px sans-serif";
+  x.fillText("电脑闲着也是闲着。",W/2,650);
+  x.fillText("装个小软件，睡觉时显卡自动干活，",W/2,725);
+  x.fillText("钱每周一打给你。",W/2,800);
+  var steps=["① 装软件","② 点开始","③ 周一收钱"];
+  x.font="800 44px sans-serif";
+  steps.forEach(function(t,i){
+    var cx=W/2+(i-1)*320,cy=960;
+    x.fillStyle="rgba(255,255,255,.16)";
+    x.beginPath();x.roundRect(cx-145,cy-58,290,116,58);x.fill();
+    x.strokeStyle="rgba(255,255,255,.4)";x.lineWidth=2;x.stroke();
+    x.fillStyle="#ffffff";x.fillText(t,cx,cy+16);
+  });
+  x.fillStyle="rgba(234,255,248,.9)";x.font="600 36px sans-serif";
+  x.fillText("不用交钱 · 不用懂技术 · 随时能停",W/2,1130);
+  x.fillText("收益浮动不保底",W/2,1195);
+  var a=document.createElement("a");
+  a.href=c.toDataURL("image/png");a.download="闲算-你睡觉显卡赚钱.png";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("海报图已下载，发给朋友一看就懂");
+});
+
+/* ---------- init ---------- */
+renderCalc();renderCards();renderAccount();refreshDownload();renderElec();
+</script>
+</body>
+</html>
