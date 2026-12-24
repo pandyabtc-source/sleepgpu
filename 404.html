@@ -96,6 +96,8 @@ section.block{padding-top:38px;scroll-margin-top:96px}
 .account-grid{display:grid;grid-template-columns:1fr;gap:26px}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
 .flow span{background:var(--glass-strong);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem}
+.flow span.done{border-color:rgba(37,226,192,.65);color:#25e2c0}
+.flow span.current{background:linear-gradient(135deg,#25e2c0,#1e9bff);color:#04222b;border-color:transparent}
 .flow i{font-style:normal;color:var(--muted)}
 .client-box{border:1px solid var(--line);border-radius:1rem;padding:18px;background:var(--glass-strong)}
 .client-box h3{margin:0 0 6px;font-size:1.05rem}
@@ -627,8 +629,8 @@ section.block{padding-top:56px;scroll-margin-top:84px}
   <!-- 注册登录 / 账号 -->
   <section class="block" id="account">
     <div class="block-head">
-      <h2>第一步：注册账号</h2>
-      <p>账号用于记录收款信息、设备绑定与运行时长，注册流程简便。</p>
+      <h2 id="accountTitle">第一步：注册账号</h2>
+      <p id="accountSub">账号用于记录收款信息、设备绑定与运行时长，注册流程简便。</p>
     </div>
     <article class="card account-card">
       <div id="accountGuest">
@@ -677,10 +679,10 @@ section.block{padding-top:56px;scroll-margin-top:84px}
         <div id="earnPaid" style="margin-top:10px"></div>
         <p class="note" id="earnNote">收益每小时更新一次，每周一结算至绑定的收款方式；金额随市场浮动，不作保底承诺。</p>
         <div class="flow" aria-label="下一步">
-          <span>账号已创建</span><i>→</i><span id="flowPayout">绑定收款方式</span><i>→</i><span>下载桌面客户端</span><i>→</i><span>客户端登录本账号</span><i>→</i><span>在客户端内启动任务</span>
+          <span id="flowAccount">账号已创建</span><i>→</i><span id="flowPayout">绑定收款方式</span><i>→</i><span id="flowDownload">下载桌面客户端</span><i>→</i><span id="flowClientLogin">客户端登录本账号</span><i>→</i><span id="flowStart">在客户端内启动任务</span>
         </div>
         <div class="acct-actions">
-          <a class="btn primary" href="#download" style="text-decoration:none;display:inline-flex;align-items:center">免费下载客户端</a>
+          <a class="btn primary" id="acctDownloadBtn" href="#download" style="text-decoration:none;display:inline-flex;align-items:center">免费下载客户端</a>
           <button class="btn" id="acctPayoutBtn">设置 / 修改收款方式</button>
           <button class="btn danger" id="acctLogoutBtn">退出登录</button>
         </div>
@@ -738,7 +740,7 @@ section.block{padding-top:56px;scroll-margin-top:84px}
   <!-- 收款方式绑定 -->
   <section class="block" id="payout">
     <div class="block-head">
-      <h2>第二步：设置收款方式</h2>
+      <h2 id="payoutTitle">第二步：设置收款方式</h2>
       <p>请选择一种收款方式并填写完整，收益将于每周一支付至该账户。新用户首次结算<b>达到 20 CNY 即可支付</b>（仅限一次），此后达到 50 CNY 后支付；未达门槛的金额将顺延累计至下一周。选择 USDT 钱包的，结算门槛见下方 USDT 钱包选项说明。</p>
     </div>
     <article class="card withdraw-card" aria-label="提现规则">
@@ -842,7 +844,7 @@ section.block{padding-top:56px;scroll-margin-top:84px}
   <!-- 下载桌面客户端 + 知情确认 -->
   <section class="block" id="download">
     <div class="block-head">
-      <h2>第三步：下载并安装桌面客户端</h2>
+      <h2 id="downloadTitle">第三步：下载并安装桌面客户端</h2>
       <p>请在目标电脑上安装客户端，登录同一账号并启动任务。下载前请阅读并确认以下三项事项。</p>
     </div>
     <article class="card consent">
@@ -1441,7 +1443,7 @@ $("#downloadBtn").addEventListener("click",function(){
 function goDownload(){document.getElementById("download").scrollIntoView({behavior:"smooth"})}
 $("#heroDownloadBtn").addEventListener("click",goDownload);
 $("#finalDownloadBtn").addEventListener("click",goDownload);
-$("#finalRegisterBtn").addEventListener("click",function(){openAuth("register")});
+$("#finalRegisterBtn").addEventListener("click",function(){if(!currentUser){openAuth("register");return}document.getElementById(payoutSaved?"account":"payout").scrollIntoView({behavior:"smooth"})});
 
 /* ---------- 邀请代理 ---------- */
 function renderInvite(){
@@ -1481,6 +1483,7 @@ function loadEarnings(){
     $("#earnRuntime").textContent=e.total.runtime_hours.toFixed(1)+" 小时（今日 "+e.today.runtime_hours.toFixed(1)+" 小时）";
     $("#earnGpus").textContent=e.gpus&&e.gpus.length?e.gpus.join(" + "):"客户端登录后自动显示";
     $("#earnOnline").textContent=e.online?"运行中":"未运行";
+    if(e.online)["#flowDownload","#flowClientLogin","#flowStart"].forEach(function(id){var el=$(id);if(el){el.classList.remove("current");el.classList.add("done")}});
     if(e.gpus&&e.gpus.length)$("#acctDevice").textContent="已绑定 · "+e.gpus.join(" + ");
     $("#earnPaid").innerHTML=e.paid_records.length?
       "<b>已打款记录</b>"+e.paid_records.map(function(r){
@@ -1498,6 +1501,49 @@ function loadEarnings(){
     if(e.updated_at)$("#earnNote").textContent="收益每小时更新一次，上次更新 "+
       new Date(e.updated_at*1000).toLocaleString()+"；每周一结算至绑定的收款方式，金额随市场浮动，不作保底承诺。";
   }).catch(function(){if(!RATE_PER_SCORE_DAY){RATE_PER_SCORE_DAY=0.01234;renderCalc();renderCards();renderTicker();}});
+}
+/* sg-account-state: 标题/步骤条/按钮随登录与收款状态变 */
+function renderAccountState(){
+  var en=window.__sgLang==="en";
+  var T=function(z,e){return en?e:z};
+  var logged=!!currentUser, bound=logged&&!!payoutSaved;
+  $("#accountTitle").textContent=!logged?T("第一步：注册账号","Step 1: Create your account")
+    :(!bound?T("个人中心 · 第二步：绑定收款方式","Account · Step 2: Link payout method")
+            :T("个人中心 · 第三步：下载客户端启动任务","Account · Step 3: Download the client and start"));
+  $("#accountSub").textContent=!logged?T("账号用于记录收款信息、设备绑定与运行时长，注册流程简便。",
+      "Your account records payout details, bound devices and runtime. Sign-up is quick.")
+    :(!bound?T("账号已创建。绑定收款方式后即可下载客户端启动任务，收益每周一结算至该账户。",
+      "Account created. Link a payout method to download the client and start; earnings are paid to it every Monday.")
+            :T("收款方式已绑定。下载桌面客户端，登录同一账号即可启动任务；收益与运行时长在此查看。",
+      "Payout method linked. Download the desktop client and sign in with the same account to start; earnings and runtime are shown here."));
+  $("#payoutTitle").textContent=bound?T("第二步：收款方式已绑定 ✓","Step 2: Payout method linked ✓")
+    :T("第二步：设置收款方式","Step 2: Set your payout method");
+  $("#downloadTitle").textContent=(logged&&!bound)
+    ?T("第三步：下载并安装桌面客户端（绑定收款后）","Step 3: Download the desktop client (after linking payout)")
+    :T("第三步：下载并安装桌面客户端","Step 3: Download and install the desktop client");
+  if(logged){
+    var setFlow=function(id,text,cls){var el=$(id);if(!el)return;el.textContent=text;
+      el.classList.remove("done","current");if(cls)el.classList.add(cls)};
+    setFlow("#flowAccount",T("账号已创建 ✓","Account created ✓"),"done");
+    setFlow("#flowPayout",bound?T("收款方式已绑定 ✓","Payout method linked ✓")
+      :T("绑定收款方式","Link payout method"),bound?"done":"current");
+    setFlow("#flowDownload",T("下载桌面客户端","Download desktop client"),bound?"current":"");
+    setFlow("#flowClientLogin",T("客户端登录本账号","Sign in on the client"),"");
+    setFlow("#flowStart",T("在客户端内启动任务","Start the task in the client"),"");
+    var pb=$("#acctPayoutBtn"),db=$("#acctDownloadBtn");
+    pb.textContent=bound?T("设置 / 修改收款方式","Set / change payout method")
+                        :T("绑定收款方式","Link payout method");
+    pb.classList.toggle("primary",!bound);
+    db.textContent=bound?T("免费下载客户端","Download the client free")
+                        :T("下载桌面客户端（绑定收款后）","Download client (after linking payout)");
+    db.classList.toggle("primary",bound);
+    db.setAttribute("href",bound?"#download":"#payout");
+  }
+  ["#heroRegisterBtn","#finalRegisterBtn"].forEach(function(id){
+    var b=$(id);if(!b)return;
+    b.textContent=!logged?T("免费注册账号","Sign up free")
+      :(!bound?T("绑定收款方式","Link payout method"):T("查看个人中心","View my account"));
+  });
 }
 function renderAccount(){
   var logged=!!currentUser;
@@ -1517,8 +1563,8 @@ function renderAccount(){
     $("#acctModel").textContent=currentModel().name;
     $("#acctDevice").textContent="未绑定 · 下载客户端登录本账号后自动绑定";
     $("#acctPayout").textContent=payoutSaved?payoutSaved.label+" · "+payoutSaved.masked:"未设置";
-    $("#flowPayout").textContent=payoutSaved?"收款方式已绑定 ✓":"绑定收款方式";
   }
+  renderAccountState();
   renderInvite();
   if(logged)loadEarnings();
 }
@@ -1563,7 +1609,7 @@ function logout(){
 }
 $("#headerLoginBtn").addEventListener("click",function(){openAuth("login")});
 $("#headerRegisterBtn").addEventListener("click",function(){openAuth("register")});
-$("#heroRegisterBtn").addEventListener("click",function(){openAuth("register")});
+$("#heroRegisterBtn").addEventListener("click",function(){if(!currentUser){openAuth("register");return}document.getElementById(payoutSaved?"account":"payout").scrollIntoView({behavior:"smooth"})});
 $("#guestLoginBtn").addEventListener("click",function(){openAuth("login")});
 $("#guestRegisterBtn").addEventListener("click",function(){openAuth("register")});
 $("#tabRegister").addEventListener("click",function(){setAuthTab("register")});
@@ -1850,6 +1896,7 @@ var DICT={
 "运行 100 小时，预计收益":"Estimated earnings for 100 hours","运行 36 小时，预计收益":"Estimated earnings for 36 hours",
 "运行 86 小时，预计收益":"Estimated earnings for 86 hours",
 "第一步：注册账号":"Step 1: Create your account",
+"个人中心 · 第二步：绑定收款方式":"Account · Step 2: Link payout method","个人中心 · 第三步：下载客户端启动任务":"Account · Step 3: Download the client and start","账号已创建。绑定收款方式后即可下载客户端启动任务，收益每周一结算至该账户。":"Account created. Link a payout method to download the client and start; earnings are paid to it every Monday.","收款方式已绑定。下载桌面客户端，登录同一账号即可启动任务；收益与运行时长在此查看。":"Payout method linked. Download the desktop client and sign in with the same account to start; earnings and runtime are shown here.","第二步：收款方式已绑定 ✓":"Step 2: Payout method linked ✓","第三步：下载并安装桌面客户端（绑定收款后）":"Step 3: Download the desktop client (after linking payout)","第三步：下载并安装桌面客户端":"Step 3: Download and install the desktop client","账号已创建 ✓":"Account created ✓","查看个人中心":"View my account","下载桌面客户端（绑定收款后）":"Download client (after linking payout)",
 "账号用于记录收款信息、设备绑定与运行时长，注册流程简便。":"Your account records payout details, bound devices and runtime. Sign-up is quick.",
 "新用户注册":"New user sign-up",
 "请填写用户名、邮箱与密码，并选择所在地区。注册完成后将生成专属账号 ID，收款方式与绑定设备均归属该 ID，周结时按 ID 对账结算。":"Enter a username, email and password, and select your region. You will get a unique account ID; payout methods and bound devices belong to that ID, and weekly settlement is reconciled by ID.",
