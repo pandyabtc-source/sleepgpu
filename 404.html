@@ -2549,22 +2549,35 @@ function poster(tpl){
   return cv;
 }
 
-/* sg-poster-gemini：主海报 Gemini 模板，动态覆盖真实二维码+邀请码 */
+/* sg-poster-gemini-v2：主海报 Gemini 模板，动态覆盖真实二维码+邀请码 */
 var SG_POSTER_TPL="assets/272135ed587c.jpg";
 function posterGemini(cb){
   var img=new Image();
   img.onload=function(){
-    var cv=document.createElement("canvas");cv.width=1152;cv.height=2048;
-    var x=cv.getContext("2d");x.drawImage(img,0,0,1152,2048);
+    var S=2,cv=document.createElement("canvas");
+    cv.width=1152*S;cv.height=2048*S;
+    var x=cv.getContext("2d");x.scale(S,S);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+    try{x.filter="contrast(1.03) saturate(1.04)"}catch(e){}
+    x.drawImage(img,0,0,1152,2048);
+    try{x.filter="none"}catch(e){}
     function rr(px,py,w,h,r){x.beginPath();x.roundRect(px,py,w,h,r)}
-    rr(470,1556,212,212,20);x.fillStyle="#fff";x.fill();
-    var qc=document.createElement("canvas");drawQR(qc,link(),192);
-    x.drawImage(qc,480,1566);
-    rr(336,1776,480,52,26);x.fillStyle="rgba(4,18,48,.9)";x.fill();
-    x.strokeStyle="rgba(80,220,210,.55)";x.lineWidth=2;x.stroke();
+    /* 白框与原图假二维码框实测对齐 x475-676/y1558-1763，实心覆盖 */
+    rr(474,1557,204,208,14);x.fillStyle="#ffffff";x.fill();
+    x.strokeStyle="rgba(10,30,60,.14)";x.lineWidth=1;x.stroke();
+    /* 二维码整数模块直绘（逻辑坐标整数，2x 后仍整数像素，无缩放模糊） */
+    var qr=qrcode(0,"M");qr.addData(link());qr.make();
+    var n=qr.getModuleCount(),cell=Math.floor(184/(n+8));
+    var total=cell*(n+8),ox=Math.round(576-total/2),oy=Math.round(1661-total/2);
+    x.fillStyle="#0a1e3c";
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++)
+      if(qr.isDark(r,c))x.fillRect(ox+(c+4)*cell,oy+(r+4)*cell,cell,cell);
+    /* 胶囊条实心不透明，完全盖住假邀请码（原文字 x360-791/y1787-1815） */
+    rr(330,1774,492,54,27);x.fillStyle="#04122e";x.fill();
+    x.strokeStyle="#2fbfae";x.lineWidth=1.5;x.stroke();
     x.font="700 30px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif";
-    x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
-    x.fillText("扫码注册，邀请码 "+code(),576,1803);
+    x.fillStyle="#ffffff";x.textAlign="center";x.textBaseline="middle";
+    x.fillText("扫码注册，邀请码 "+code(),576,1802);
     cb(cv);
   };
   img.onerror=function(){cb(null)};
