@@ -521,6 +521,8 @@ section.block{padding-top:56px;scroll-margin-top:84px}
   .one-line .ol{min-height:0;padding:18px}
   .one-line .arrow{transform:rotate(90deg);line-height:1}
 }
+html[lang="en"] .hero h1{font-size:clamp(1.9rem,8.5vw,3.3rem);overflow-wrap:break-word}
+html[lang="en"] .hero h1 em{white-space:normal}
 @media (max-width:640px){
   .wrap{padding:0 16px 68px}
   .head-in{flex-direction:column;align-items:stretch;padding:10px 16px 12px;gap:8px}
@@ -566,6 +568,66 @@ section.block{padding-top:56px;scroll-margin-top:84px}
   .final-cta{padding:38px 18px}
   .final-logo{width:min(250px,80vw)}
   .acct-actions .btn{flex:1 1 150px;text-align:center;justify-content:center}
+}
+</style>
+<style id="sg-spacing-v1">
+/* sg-spacing: 疏朗排版 */
+body{line-height:1.72}
+.wrap{padding:0 24px 96px}
+.hero{padding:64px 0 10px}
+.hero h1{margin-bottom:20px}
+.hero-cta{margin-top:30px;gap:14px}
+.reassure{margin-top:22px}
+section.block{padding-top:68px}
+.block-head{margin-bottom:26px}
+.block-head h2{margin:0 0 10px;line-height:1.35}
+.block-head p{line-height:1.75}
+.account-card,.payout{padding:36px}
+.calc-left,.calc-right{padding:36px}
+.gpu{padding:24px;gap:9px}
+.grid{gap:20px}
+.steps{gap:16px;margin-top:24px}
+.step{padding:22px}
+.step p{margin-top:10px;line-height:1.7}
+.stats{gap:18px;margin:34px 0 10px}
+.stat{padding:24px}
+.acct-row{padding:13px 0}
+.acct-actions{margin-top:24px;gap:12px}
+.money-row{padding:14px 0}
+.field{margin-bottom:26px}
+.note{margin-top:20px;line-height:1.75}
+.alert{margin-top:26px;padding:22px 26px;line-height:1.85}
+.faq{margin-top:26px;padding:10px 30px}
+.faq details{padding:10px 0}
+.faq summary{padding:16px 0;line-height:1.6}
+.faq p{margin:0 0 20px;line-height:1.85}
+/* 服务条款手风琴 */
+.terms{padding:14px 36px}
+.terms details{border-bottom:1px solid var(--line)}
+.terms details:last-child{border-bottom:0}
+.terms summary{cursor:pointer;font-weight:800;font-size:1.05rem;line-height:1.55;
+  padding:20px 36px 20px 0;min-height:44px;position:relative;list-style:none}
+.terms summary::-webkit-details-marker{display:none}
+.terms summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  font-size:1.5rem;font-weight:600;color:var(--accent-deep);line-height:1}
+@media (prefers-color-scheme:dark){.terms summary::after{color:var(--accent)}}
+.terms details[open] summary::after{content:"−"}
+.terms .terms-body{padding:2px 0 24px}
+.terms .terms-body p{margin:0;max-width:58em;line-height:1.9;color:var(--muted)}
+.terms .terms-body li{line-height:1.9;color:var(--muted)}
+@media (max-width:640px){
+  .wrap{padding:0 16px 72px}
+  .hero{padding:44px 0 6px}
+  section.block{padding-top:48px}
+  .block-head{margin-bottom:20px}
+  .account-card,.payout,.calc-left,.calc-right{padding:26px 20px}
+  .gpu{padding:22px}
+  .grid{gap:16px}
+  .terms{padding:8px 20px}
+  .terms summary{padding:17px 32px 17px 0;font-size:1rem}
+  .terms .terms-body{padding-bottom:20px}
+  .faq{padding:8px 20px}
+  .alert{padding:20px}
 }
 </style>
 </head>
@@ -966,34 +1028,55 @@ section.block{padding-top:56px;scroll-margin-top:84px}
   <section class="block" id="terms">
     <div class="block-head">
       <h2>服务条款与重要说明</h2>
-      <p>请在开始使用前仔细阅读以下条款。</p>
+      <p>请在开始使用前仔细阅读以下条款。点击每条标题可展开全文。</p>
     </div>
     <article class="card terms">
-      <h3>1. 算力任务说明</h3>
-      <p>这是<b>算力出租</b>：出租期间显卡会持续高负载、发热并耗电。平台仅在用户于桌面客户端确认启动、且处于设定开放时段内运行；运行时长与已产生收益在客户端实时显示。停止后即不再运行，不存在用户不知情的后台运行。用户需完成账号与收款方式设置（支付宝收款码、微信收款码、银行卡或 USDT 钱包），并在桌面客户端内启动任务（见第 8 条）。</p>
-      <h3>2. 收益计算与结算时间</h3>
-      <p>收益按显卡型号、实际运行时长与任务行情计算，并按填写的收款方式接收。结算周期为周一至周日，<b>每周一</b>将上一周收益支付至用户填写的收款方式：支付宝收款码 / 微信收款码 / 银行卡以 CNY 结算支付（银行卡到账币种以银行为准），<b>新用户首次结算门槛：首次结算时，CNY 结算累计达到 20 CNY、USDT 结算累计达到 3 USDT 即可支付，仅限一次</b>；首次结算后恢复常规门槛，CNY 结算累计达到 50 CNY、USDT 结算累计达到 10 USDT 后支付。未达门槛的金额顺延累计至下一周，不予清零。收款码失效、上传错误或收款信息填写错误导致的支付失败，将顺延至更正后的下一周。平台不会索取助记词、私钥或支付密码。中途停止的，已产生收益照常计入当周。</p>
-      <h3>3. 收益浮动说明</h3>
-      <p>页面列明的收益金额为按当前测算口径计算的<b>估算值</b>。实际收益受任务量、市场行情、在线时长与硬件状态影响，将上下浮动，<b>平台不承诺最低收益、最低产出或固定回报</b>。市场行情不佳时，一周的净收益可能明显低于估算值。页面展示金额均为净收益，运行产生的电费由用户自行承担（见第 6 条）。</p>
-      <h3>4. 所在地法规与税务</h3>
-      <p>用户须自行确认所在地法规是否允许运行此类算力任务并以此结算，并自行承担申报与税务义务。平台可能在首次结算前要求完成身份核验。</p>
-      <h3>5. 可随时停止</h3>
-      <p>用户可<b>随时在桌面客户端停止</b>出租，无需说明理由，不收取罚金。停止后任务安全结束，已产生收益计入当周，并按周结规则支付。再次启动前，原知情确认仍然有效；条款更新时，平台将重新请用户确认。</p>
-      <h3>6. 发热、耗电与电费承担</h3>
-      <p>页面展示金额均为净收益，运行产生的<b>电费由用户自行承担</b>，不在周结到账金额中扣除，亦不另行报销。算力任务为显卡的正常工作负载，在散热正常、温度受控的情况下，不会造成额外损坏或性能降低；但这不构成对任何硬件状态或使用寿命的绝对保证。长时间高负载运行仍将明显发热、耗电，请确保散热通风；温度过高时任务将自动降速或暂停，收益相应减少。</p>
-      <h3>7. 旧型号风险提示</h3>
-      <p>算力任务需求与支持型号将随时间变化，较旧型号（RTX 20 / 30 / 40 系）未来可能不再受支持。使用此类显卡的用户应将「未来可能停止支持并无法继续产生收益」的风险纳入决策，不建议为参与本服务专门购置硬件。</p>
-      <h3>8. 账号与桌面客户端</h3>
-      <p>参与前须先<b>注册账号</b>：收款方式、绑定设备、运行时长与每周收益均记录于账号 ID 下，结算按账号对账。在出租显卡的电脑上安装<b>桌面客户端</b>并登录同一账号后，客户端将自动识别显卡并绑定设备，用户即可启动任务。账号与收款信息请妥善保管，平台不会索取密码、助记词、私钥或支付密码。</p>
-      <h3>9. 邀请代理佣金</h3>
-      <p>代理佣金由平台支付，不扣被推荐用户的到账，以被推荐用户实际产生的收益为基数：<b>基础档 1%</b>；有效邀请满 10 人升<b>进阶档 2%</b>；满 30 人升<b>资深档 3%</b>；满 100 人升<b>合伙人档 5%</b>。有效邀请指好友注册时填写邀请码并产生实际收益的用户，人数以平台统计为准；档位按月评估、次月生效。佣金随被推荐用户实际收益浮动、不保底，随周结结算到绑定的收款方式。</p>
-      <h3>10. 服务开通与条款更新</h3>
-      <p>账号注册、收款绑定与桌面客户端下载现已开放，包括中国大陆用户。页面金额为收益估算，并非实时行情，亦不构成收益承诺。平台可根据法规、支付与税务要求更新本条款；重要变更将通过本网站或注册邮箱提前通知，更新后继续使用即视为接受更新后的条款。</p>
+      
+      <details>
+        <summary>1. 算力任务说明</summary>
+        <div class="terms-body"><p>这是<b>算力出租</b>：出租期间显卡会持续高负载、发热并耗电。平台仅在用户于桌面客户端确认启动、且处于设定开放时段内运行；运行时长与已产生收益在客户端实时显示。停止后即不再运行，不存在用户不知情的后台运行。用户需完成账号与收款方式设置（支付宝收款码、微信收款码、银行卡或 USDT 钱包），并在桌面客户端内启动任务（见第 8 条）。</p></div>
+      </details>
+      <details>
+        <summary>2. 收益计算与结算时间</summary>
+        <div class="terms-body"><p>收益按显卡型号、实际运行时长与任务行情计算，并按填写的收款方式接收。结算周期为周一至周日，<b>每周一</b>将上一周收益支付至用户填写的收款方式：支付宝收款码 / 微信收款码 / 银行卡以 CNY 结算支付（银行卡到账币种以银行为准），<b>新用户首次结算门槛：首次结算时，CNY 结算累计达到 20 CNY、USDT 结算累计达到 3 USDT 即可支付，仅限一次</b>；首次结算后恢复常规门槛，CNY 结算累计达到 50 CNY、USDT 结算累计达到 10 USDT 后支付。未达门槛的金额顺延累计至下一周，不予清零。收款码失效、上传错误或收款信息填写错误导致的支付失败，将顺延至更正后的下一周。平台不会索取助记词、私钥或支付密码。中途停止的，已产生收益照常计入当周。</p></div>
+      </details>
+      <details>
+        <summary>3. 收益浮动说明</summary>
+        <div class="terms-body"><p>页面列明的收益金额为按当前测算口径计算的<b>估算值</b>。实际收益受任务量、市场行情、在线时长与硬件状态影响，将上下浮动，<b>平台不承诺最低收益、最低产出或固定回报</b>。市场行情不佳时，一周的净收益可能明显低于估算值。页面展示金额均为净收益，运行产生的电费由用户自行承担（见第 6 条）。</p></div>
+      </details>
+      <details>
+        <summary>4. 所在地法规与税务</summary>
+        <div class="terms-body"><p>用户须自行确认所在地法规是否允许运行此类算力任务并以此结算，并自行承担申报与税务义务。平台可能在首次结算前要求完成身份核验。</p></div>
+      </details>
+      <details>
+        <summary>5. 可随时停止</summary>
+        <div class="terms-body"><p>用户可<b>随时在桌面客户端停止</b>出租，无需说明理由，不收取罚金。停止后任务安全结束，已产生收益计入当周，并按周结规则支付。再次启动前，原知情确认仍然有效；条款更新时，平台将重新请用户确认。</p></div>
+      </details>
+      <details>
+        <summary>6. 发热、耗电与电费承担</summary>
+        <div class="terms-body"><p>页面展示金额均为净收益，运行产生的<b>电费由用户自行承担</b>，不在周结到账金额中扣除，亦不另行报销。算力任务为显卡的正常工作负载，在散热正常、温度受控的情况下，不会造成额外损坏或性能降低；但这不构成对任何硬件状态或使用寿命的绝对保证。长时间高负载运行仍将明显发热、耗电，请确保散热通风；温度过高时任务将自动降速或暂停，收益相应减少。</p></div>
+      </details>
+      <details>
+        <summary>7. 旧型号风险提示</summary>
+        <div class="terms-body"><p>算力任务需求与支持型号将随时间变化，较旧型号（RTX 20 / 30 / 40 系）未来可能不再受支持。使用此类显卡的用户应将「未来可能停止支持并无法继续产生收益」的风险纳入决策，不建议为参与本服务专门购置硬件。</p></div>
+      </details>
+      <details>
+        <summary>8. 账号与桌面客户端</summary>
+        <div class="terms-body"><p>参与前须先<b>注册账号</b>：收款方式、绑定设备、运行时长与每周收益均记录于账号 ID 下，结算按账号对账。在出租显卡的电脑上安装<b>桌面客户端</b>并登录同一账号后，客户端将自动识别显卡并绑定设备，用户即可启动任务。账号与收款信息请妥善保管，平台不会索取密码、助记词、私钥或支付密码。</p></div>
+      </details>
+      <details>
+        <summary>9. 邀请代理佣金</summary>
+        <div class="terms-body"><p>代理佣金由平台支付，不扣被推荐用户的到账，以被推荐用户实际产生的收益为基数：<b>基础档 1%</b>；有效邀请满 10 人升<b>进阶档 2%</b>；满 30 人升<b>资深档 3%</b>；满 100 人升<b>合伙人档 5%</b>。有效邀请指好友注册时填写邀请码并产生实际收益的用户，人数以平台统计为准；档位按月评估、次月生效。佣金随被推荐用户实际收益浮动、不保底，随周结结算到绑定的收款方式。</p></div>
+      </details>
+      <details>
+        <summary>10. 服务开通与条款更新</summary>
+        <div class="terms-body"><p>账号注册、收款绑定与桌面客户端下载现已开放，包括中国大陆用户。页面金额为收益估算，并非实时行情，亦不构成收益承诺。平台可根据法规、支付与税务要求更新本条款；重要变更将通过本网站或注册邮箱提前通知，更新后继续使用即视为接受更新后的条款。</p></div>
+      </details>
     </article>
     <div class="alert"><b>重要事项摘要：</b>注册账号并绑定收款方式，下载桌面客户端、登录同一账号后启动算力任务；运行期间显卡高负载发热耗电，电费由用户承担；收益存在浮动且不作保底承诺；每周一结算（新用户首次结算达到 20 CNY 后支付，仅限一次，此后达到 50 CNY 后支付；选择 USDT 钱包的门槛见其选项说明）；用户可随时停止。请在确认接受上述事项后再开始使用。</div>
 
     <article class="card faq">
-      <details open>
+      <details>
         <summary>本服务的内容是什么？</summary>
         <p>本服务利用电脑显卡的闲置时段运行算力任务，收益于每周一统一结算。用户需完成账号注册、收款方式设置，并安装桌面客户端启动任务。</p>
       </details>
@@ -2010,6 +2093,7 @@ var DICT={
 "下载海报":"Download poster","分享海报":"Share poster",
 "海报只带二维码，扫码注册即绑定您的邀请关系。":"Poster carries only your QR code; scanning binds the invite to you.",
 "服务条款与重要说明":"Terms & important notes","请在开始使用前仔细阅读以下条款。":"Please read these terms carefully before use.",
+"请在开始使用前仔细阅读以下条款。点击每条标题可展开全文。":"Please read these terms carefully before use. Tap a heading to expand the full text.",
 "1. 算力任务说明":"1. Compute tasks","这是":"This is ","算力出租":"GPU compute rental",
 "：出租期间显卡会持续高负载、发热并耗电。平台仅在用户于桌面客户端确认启动、且处于设定开放时段内运行；运行时长与已产生收益在客户端实时显示。停止后即不再运行，不存在用户不知情的后台运行。用户需完成账号与收款方式设置（支付宝收款码、微信收款码、银行卡或 USDT 钱包），并在桌面客户端内启动任务（见第 8 条）。":": while rented out, your GPU runs at sustained high load, gets hot and draws power. Tasks run only after you confirm start in the desktop client and within your set hours; runtime and accrued earnings are shown live in the client. Stopping ends the task — there is no background running without your knowledge. You must set up an account and payout method (USDT wallet) and start the task in the desktop client (see section 8).",
 "2. 收益计算与结算时间":"2. Earnings & payout timing",
