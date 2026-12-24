@@ -805,7 +805,19 @@ section.block{padding-top:68px}
       <h2 id="payoutTitle">第二步：设置收款方式</h2>
       <p>请选择一种收款方式并填写完整，收益将于每周一支付至该账户。新用户首次结算<b>达到 20 CNY 即可支付</b>（仅限一次），此后达到 50 CNY 后支付；未达门槛的金额将顺延累计至下一周。选择 USDT 钱包的，结算门槛见下方 USDT 钱包选项说明。</p>
     </div>
-    <article class="card withdraw-card" aria-label="提现规则">
+        <article class="card payout" id="payBoundSummary" hidden>
+      <div class="pay-saved on" style="margin:0">
+        <b id="payBoundTitle">✓ 收款方式已绑定</b>
+        <div class="dest" id="payBoundDest">—</div>
+        <span id="payBoundMeta">每周一结算至该账户。</span>
+        <p class="note" id="payBoundPending" hidden style="margin:8px 0 0"></p>
+      </div>
+      <div class="pay-actions" style="margin-top:16px">
+        <button class="btn" id="payModifyBtn">修改收款方式</button>
+        <span class="note" style="margin:0" id="payBoundNote">只认这一种收款方式；修改须输入账号密码确认，并经 24 小时冷静期后生效（冷静期内暂停打款）。</span>
+      </div>
+    </article>
+    <article class="card withdraw-card" id="withdrawCard" aria-label="提现规则">
       <h3>提现规则</h3>
       <div class="withdraw-grid">
         <div><b>每周一结算</b><p>收益按周一至周日累计，于下一周周一统一支付至绑定的收款方式。</p></div>
@@ -815,7 +827,7 @@ section.block{padding-top:68px}
       </div>
       <p class="withdraw-methods">收款方式四选一：支付宝收款码 · 微信收款码 · 银行卡 · USDT 钱包（Plasma / OKX Chain / 币安链）。每周一按绑定的收款方式支付；选择 USDT 钱包的，结算门槛见下方 USDT 钱包选项说明。</p>
     </article>
-    <article class="card payout">
+    <article class="card payout" id="payoutFormCard">
       <div class="pay-tabs" role="tablist" aria-label="收款方式">
         <button class="pay-tab" role="tab" data-method="alipay" aria-selected="true">支付宝</button>
         <button class="pay-tab" role="tab" data-method="wechat" aria-selected="false">微信</button>
@@ -892,6 +904,7 @@ section.block{padding-top:68px}
       <p class="pay-error" id="payError" role="alert"></p>
       <div class="pay-actions">
         <button class="btn primary" id="paySaveBtn">保存收款方式</button>
+        <button class="btn" id="payCancelBtn" hidden>取消修改</button>
         <span class="note" style="margin:0">保存前请核对收款码、账号与网络是否准确；修改已有收款方式须输入账号密码确认，并经 24 小时冷静期后生效（冷静期内暂停打款）。</span>
       </div>
       <div class="pay-saved" id="paySaved" aria-live="polite">
@@ -1427,7 +1440,7 @@ $("#paySaveBtn").addEventListener("click",function(){
   var btn=$("#paySaveBtn");btn.disabled=true;
   api("/payout",payload).then(function(j){
     btn.disabled=false;$("#payPassword").value="";
-    adoptUser(j);renderAccount();refreshDownload();
+    payoutEditing=false;adoptUser(j);renderAccount();refreshDownload();
     if(payoutPending){
       toast(window.__sgLang==="en"
         ?"Payout change submitted. It takes effect after a 24-hour cooling-off period; payouts are paused until it ends."
@@ -1537,6 +1550,45 @@ function loadEarnings(){
   }).catch(function(){if(!RATE_PER_SCORE_DAY){RATE_PER_SCORE_DAY=0.01234;renderCalc();renderCards();renderTicker();}});
 }
 /* sg-account-state: 标题/步骤条/按钮随登录与收款状态变 */
+/* sg-payout-collapse: 已绑收款只显示摘要+修改按钮，点修改展开表单 */
+var payoutEditing=false;
+function renderPayoutCollapse(){
+  var en=window.__sgLang==="en";
+  var T=function(z,e){return en?e:z};
+  var bound=!!currentUser&&!!payoutSaved;
+  var collapsed=bound&&!payoutEditing;
+  var sum=$("#payBoundSummary"),wd=$("#withdrawCard"),form=$("#payoutFormCard");
+  if(!sum||!wd||!form)return;
+  sum.hidden=!collapsed;
+  wd.hidden=collapsed;
+  form.hidden=collapsed;
+  if(bound){
+    $("#payBoundTitle").textContent=T("✓ 收款方式已绑定","✓ Payout method linked");
+    $("#payBoundDest").textContent=payoutSaved.label+" · "+payoutSaved.masked;
+    $("#payBoundMeta").textContent=payoutSaved.method==="usdt"
+      ?T("每周一以 USDT 结算至该账户；首次达到 3 USDT 后支付（仅限一次），此后达到 10 USDT 后支付，未达门槛顺延累计。",
+          "Paid to this account in USDT every Monday; first payout at 3 USDT (once), then at 10 USDT; below-threshold amounts roll over.")
+      :T("每周一以 CNY 结算至该账户；首次达到 20 CNY 后支付（仅限一次），此后达到 50 CNY 后支付，未达门槛顺延累计。",
+          "Paid to this account every Monday; first payout at 20 CNY (once), then at 50 CNY; below-threshold amounts roll over.");
+    $("#payModifyBtn").textContent=T("修改收款方式","Change payout method");
+    $("#payBoundNote").textContent=T("只认这一种收款方式；修改须输入账号密码确认，并经 24 小时冷静期后生效（冷静期内暂停打款）。",
+      "This is your only payout method. Changes require your account password and take effect after a 24-hour cooling-off period (payouts paused meanwhile).");
+    var bp=$("#payBoundPending");
+    if(payoutPending){bp.hidden=false;bp.textContent=$("#payPending").textContent;}
+    else bp.hidden=true;
+  }
+  var cancel=$("#payCancelBtn");
+  if(cancel){cancel.hidden=!(bound&&payoutEditing);
+    cancel.textContent=T("取消修改","Cancel");}
+}
+$("#payModifyBtn").addEventListener("click",function(){
+  payoutEditing=true;renderPayoutCollapse();
+  document.getElementById("payout").scrollIntoView({behavior:"smooth"});
+});
+$("#payCancelBtn").addEventListener("click",function(){
+  payoutEditing=false;$("#payPassword").value="";
+  $("#payError").classList.remove("on");renderPayoutCollapse();
+});
 function renderAccountState(){
   var en=window.__sgLang==="en";
   var T=function(z,e){return en?e:z};
@@ -1599,6 +1651,7 @@ function renderAccount(){
     $("#acctPayout").textContent=payoutSaved?payoutSaved.label+" · "+payoutSaved.masked:"未设置";
   }
   renderAccountState();
+  renderPayoutCollapse();
   renderInvite();
   if(logged)loadEarnings();
 }
@@ -1637,7 +1690,7 @@ function finishAuth(user,isNew){
 function logout(){
   api("/logout",{}).catch(function(){});
   authToken=null;localStorage.removeItem("idleGpuToken");
-  currentUser=null;payoutSaved=null;payoutPending=null;renderPayoutPending();$("#paySaved").classList.remove("on");
+  currentUser=null;payoutSaved=null;payoutPending=null;payoutEditing=false;renderPayoutPending();$("#paySaved").classList.remove("on");
   renderAccount();refreshDownload();
   toast("已退出登录。下次登录请使用注册邮箱和密码。");
 }
