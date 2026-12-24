@@ -2548,28 +2548,55 @@ function poster(tpl){
                :"收益随市场浮动，不保底；电费自理。",28,"#96b4d2",false);
   return cv;
 }
+
+/* sg-poster-gemini：主海报 Gemini 模板，动态覆盖真实二维码+邀请码 */
+var SG_POSTER_TPL="assets/272135ed587c.jpg";
+function posterGemini(cb){
+  var img=new Image();
+  img.onload=function(){
+    var cv=document.createElement("canvas");cv.width=1152;cv.height=2048;
+    var x=cv.getContext("2d");x.drawImage(img,0,0,1152,2048);
+    function rr(px,py,w,h,r){x.beginPath();x.roundRect(px,py,w,h,r)}
+    rr(470,1556,212,212,20);x.fillStyle="#fff";x.fill();
+    var qc=document.createElement("canvas");drawQR(qc,link(),192);
+    x.drawImage(qc,480,1566);
+    rr(336,1776,480,52,26);x.fillStyle="rgba(4,18,48,.9)";x.fill();
+    x.strokeStyle="rgba(80,220,210,.55)";x.lineWidth=2;x.stroke();
+    x.font="700 30px 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif";
+    x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
+    x.fillText("扫码注册，邀请码 "+code(),576,1803);
+    cb(cv);
+  };
+  img.onerror=function(){cb(null)};
+  img.src=SG_POSTER_TPL;
+}
+function posterAsync(tpl,cb){
+  if(tpl==="main"&&!en()){
+    posterGemini(function(cv){cb(cv||poster(tpl))});
+  }else cb(poster(tpl));
+}
 function downloadPoster(){
   if(!code()){toast(en()?"Log in first":"请先登录");return}
   var tpl=($("#sgPosterTpl")||{}).value||"main";
-  poster(tpl).toBlob(function(b){
+  posterAsync(tpl,function(cv){cv.toBlob(function(b){
     var a=document.createElement("a");
     a.href=URL.createObjectURL(b);
     a.download="SleepGPU-"+(en()?"invite-poster":"邀请海报")+"-"+code()+".png";
     a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
     toast(en()?"Poster saved":"海报已保存");
-  },"image/png");
+  },"image/png");});
 }
 function sharePoster(){
   if(!code()){toast(en()?"Log in first":"请先登录");return}
   var tpl=($("#sgPosterTpl")||{}).value||"main";
-  poster(tpl).toBlob(function(b){
+  posterAsync(tpl,function(cv){cv.toBlob(function(b){
     var f=new File([b],"SleepGPU-invite.png",{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       navigator.share({files:[f],
         title:en()?"SleepGPU invite":"SleepGPU 邀请",
         text:en()?"Scan to join SleepGPU":"扫码加入 SleepGPU"}).catch(function(){});
     }else downloadPoster();
-  },"image/png");
+  },"image/png");});
 }
 document.addEventListener("DOMContentLoaded",function(){
   var bl=$("#sgCopyLink");if(bl)bl.addEventListener("click",function(){
