@@ -688,6 +688,52 @@ section.block{padding-top:68px}
     </div>
   </section>
 
+  <!-- 收益测算 -->
+  <section class="block" id="start">
+    <div class="block-head">
+      <h2>显卡收益测算</h2>
+      <p>选择显卡型号，直接查看这张显卡<b>运行 24 小时</b>的预计收益。</p>
+    </div>
+    <article class="card calc">
+      <div class="calc-left">
+        <h3>测算条件</h3>
+        <div class="field" style="margin-bottom:0">
+          <label for="myModel">显卡型号</label>
+          <select id="myModel"></select>
+          <small>当前仅支持所列 44 款型号，测算按运行 24 小时估算。</small>
+        </div>
+        <ul class="calc-points">
+          <li><b>连续运行 24 小时</b><span>所有型号统一按 24 小时估算，便于横向比较。</span></li>
+          <li><b>每周一统一结算</b><span>按实际收益结算，未达门槛顺延累计。</span></li>
+        </ul>
+      </div>
+      <div class="calc-right" aria-live="polite">
+        <h3>预计收益</h3>
+        <div class="money-row"><span>显卡型号</span><b id="cModelName">—</b></div>
+        <div class="money-row"><span>连续运行 7 天预计收益</span><b id="cWeek">—</b></div>
+        <div class="money-row"><span>连续运行 30 天预计收益</span><b id="cMonth">—</b></div>
+        <div class="money-row"><span>结算日</span><b>每周一</b></div>
+        <div class="money-row big"><span>运行 24 小时预计收益</span><b id="c24">—</b></div>
+        <p class="note">本页金额为净收益估算，<b>不构成收益承诺</b>：实际收益随任务量与市场行情浮动，<b>不作保底承诺</b>。每周一按实际收益结算。</p>
+        <div style="margin-top:16px">
+          <b>收益曲线</b> <small>所选显卡运行 24 小时净收益（CNY）</small>
+          <canvas id="earnChart" width="640" height="220" style="width:100%;height:auto;display:block;margin-top:8px"></canvas>
+          <p class="note">实线为近两个月收益历史（按实际行情折算，7 日移动平均平滑显示），虚线为未来一个月预测（行情上涨与算力难度调整情景测算）；<b>预测不保底</b>，实际收益随市场浮动。</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 各型号收益 -->
+  <section class="block" id="models">
+    <div class="block-head">
+      <h2>各型号运行 24 小时预计收益</h2>
+      <p>以下六款主流游戏显卡均按<b>连续运行 24 小时</b>估算，便于横向比较。选择「按此型号测算」可查看详细结果。实际收益存在浮动，不作保底承诺。</p>
+    </div>
+    <div class="grid" id="gpuGrid"></div>
+    <div class="more-wrap"><button class="btn" id="moreBtn">展开全部 44 款</button></div>
+  </section>
+
   <!-- 注册登录 / 账号 -->
   <section class="block" id="account">
     <div class="block-head">
@@ -751,52 +797,6 @@ section.block{padding-top:68px}
         <p class="note">运行时长以桌面客户端上报至本账号的记录为准，每周一按账号累计结算。</p>
       </div>
     </article>
-  </section>
-
-  <!-- 收益测算 -->
-  <section class="block" id="start">
-    <div class="block-head">
-      <h2>显卡收益测算</h2>
-      <p>选择显卡型号，直接查看这张显卡<b>运行 24 小时</b>的预计收益。</p>
-    </div>
-    <article class="card calc">
-      <div class="calc-left">
-        <h3>测算条件</h3>
-        <div class="field" style="margin-bottom:0">
-          <label for="myModel">显卡型号</label>
-          <select id="myModel"></select>
-          <small>当前仅支持所列 44 款型号，测算按运行 24 小时估算。</small>
-        </div>
-        <ul class="calc-points">
-          <li><b>连续运行 24 小时</b><span>所有型号统一按 24 小时估算，便于横向比较。</span></li>
-          <li><b>每周一统一结算</b><span>按实际收益结算，未达门槛顺延累计。</span></li>
-        </ul>
-      </div>
-      <div class="calc-right" aria-live="polite">
-        <h3>预计收益</h3>
-        <div class="money-row"><span>显卡型号</span><b id="cModelName">—</b></div>
-        <div class="money-row"><span>连续运行 7 天预计收益</span><b id="cWeek">—</b></div>
-        <div class="money-row"><span>连续运行 30 天预计收益</span><b id="cMonth">—</b></div>
-        <div class="money-row"><span>结算日</span><b>每周一</b></div>
-        <div class="money-row big"><span>运行 24 小时预计收益</span><b id="c24">—</b></div>
-        <p class="note">本页金额为净收益估算，<b>不构成收益承诺</b>：实际收益随任务量与市场行情浮动，<b>不作保底承诺</b>。每周一按实际收益结算。</p>
-        <div style="margin-top:16px">
-          <b>收益曲线</b> <small>所选显卡运行 24 小时净收益（CNY）</small>
-          <canvas id="earnChart" width="640" height="220" style="width:100%;height:auto;display:block;margin-top:8px"></canvas>
-          <p class="note">实线为近两个月收益历史（按实际行情折算，7 日移动平均平滑显示），虚线为未来一个月预测（行情上涨与算力难度调整情景测算）；<b>预测不保底</b>，实际收益随市场浮动。</p>
-        </div>
-      </div>
-    </article>
-  </section>
-
-  <!-- 各型号收益 -->
-  <section class="block" id="models">
-    <div class="block-head">
-      <h2>各型号运行 24 小时预计收益</h2>
-      <p>以下六款主流游戏显卡均按<b>连续运行 24 小时</b>估算，便于横向比较。选择「按此型号测算」可查看详细结果。实际收益存在浮动，不作保底承诺。</p>
-    </div>
-    <div class="grid" id="gpuGrid"></div>
-    <div class="more-wrap"><button class="btn" id="moreBtn">展开全部 44 款</button></div>
   </section>
 
   <!-- 收款方式绑定 -->
@@ -932,22 +932,6 @@ section.block{padding-top:68px}
     </article>
   </section>
 
-  <!-- 安全保障 -->
-  <section class="block" id="safety">
-    <div class="block-head">
-      <h2>安全保障</h2>
-      <p>SleepGPU 仅在用户确认启动、且处于设定开放时段内使用显卡算力。</p>
-    </div>
-    <div class="safety-grid">
-      <article class="card safety-item"><h3>任务隔离运行</h3><p>算力任务在受限环境中运行，与用户文档、照片及浏览器记录隔离，不读取个人文件。</p></article>
-      <article class="card safety-item"><h3>不访问个人文件</h3><p>客户端仅识别显卡型号、运行时长与温度功耗。平台不会索取支付密码、助记词或私钥。</p></article>
-      <article class="card safety-item"><h3>可随时停止</h3><p>用户可随时停止任务，停止后立即结束运行；已产生收益照常计入当周结算，不收取罚金。</p></article>
-      <article class="card safety-item"><h3>完整卸载</h3><p>删除客户端即可移除运行组件，不保留后台常驻进程。停止或卸载后，显卡不再被使用。</p></article>
-    </div>
-    <div class="alert"><b>显卡损耗说明：</b>算力任务为显卡的正常工作负载，在散热正常、温度受控的情况下，不会造成额外损坏或性能降低。但这不构成对任何硬件状态或使用寿命的绝对保证：运行期间显卡仍将持续高负载、明显发热并耗电，电费由用户承担；请确保机箱散热通风，温度过高时任务将自动降速或暂停。</div>
-    <p class="note">首批用户招募中：平台先行小范围开放，逐一确认到账情况与使用体验后，再逐步扩大规模。平台不虚报用户数量与结算数据，相关规则与门槛均在本页列明。</p>
-  </section>
-
   <!-- 邀请代理 -->
   <section class="block" id="agent">
     <div class="block-head">
@@ -1072,6 +1056,22 @@ section.block{padding-top:68px}
         <p>可以，注册时选择「中国大陆」即可正常注册、绑定收款并下载客户端。页面金额为估算，不构成收益承诺。</p>
       </details>
     </article>
+  </section>
+
+  <!-- 安全保障 -->
+  <section class="block" id="safety">
+    <div class="block-head">
+      <h2>安全保障</h2>
+      <p>SleepGPU 仅在用户确认启动、且处于设定开放时段内使用显卡算力。</p>
+    </div>
+    <div class="safety-grid">
+      <article class="card safety-item"><h3>任务隔离运行</h3><p>算力任务在受限环境中运行，与用户文档、照片及浏览器记录隔离，不读取个人文件。</p></article>
+      <article class="card safety-item"><h3>不访问个人文件</h3><p>客户端仅识别显卡型号、运行时长与温度功耗。平台不会索取支付密码、助记词或私钥。</p></article>
+      <article class="card safety-item"><h3>可随时停止</h3><p>用户可随时停止任务，停止后立即结束运行；已产生收益照常计入当周结算，不收取罚金。</p></article>
+      <article class="card safety-item"><h3>完整卸载</h3><p>删除客户端即可移除运行组件，不保留后台常驻进程。停止或卸载后，显卡不再被使用。</p></article>
+    </div>
+    <div class="alert"><b>显卡损耗说明：</b>算力任务为显卡的正常工作负载，在散热正常、温度受控的情况下，不会造成额外损坏或性能降低。但这不构成对任何硬件状态或使用寿命的绝对保证：运行期间显卡仍将持续高负载、明显发热并耗电，电费由用户承担；请确保机箱散热通风，温度过高时任务将自动降速或暂停。</div>
+    <p class="note">首批用户招募中：平台先行小范围开放，逐一确认到账情况与使用体验后，再逐步扩大规模。平台不虚报用户数量与结算数据，相关规则与门槛均在本页列明。</p>
   </section>
 
   <section class="card final-cta" aria-label="开始使用 SleepGPU">
